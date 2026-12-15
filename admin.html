@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家長建題工作台｜拍照與 Markdown 轉 Excel 審核</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+        let parsedRows = [];
+        let selectedUnitLabel = "";
+        let currentAbortController = null; // 用於隨時中斷 API 請求
+
+        const DEFAULT_UNITS = [
+            { unit_id: 1, grade: "五上", subject: "社會", title: "八仙洞營地" },
+            { unit_id: 2, grade: "五上", subject: "社會", title: "卑南石板聚落" },
+            { unit_id: 3, grade: "五上", subject: "自然", title: "海鹽結晶曬場" },
+            { unit_id: 4, grade: "五上", subject: "自然", title: "魔法藥水調配台" },
+            { unit_id: 5, grade: "五上", subject: "英語", title: "基礎航海補給站" },
+            { unit_id: 6, grade: "五上", subject: "國語", title: "古詩文藏經閣" },
+            { unit_id: 7, grade: "五上", subject: "國語", title: "成語典故驛站" },
+            { unit_id: 8, grade: "五上", subject: "數學", title: "分數倍數能量塔" },
+            { unit_id: 9, grade: "五上", subject: "數學", title: "幾何面積測繪站" }
+        ];
+
+        function populateUnitDropdown(units) {
+            const select = document.getElementById("target-unit-select");
+            if (!select) return;
+            select.innerHTML = "";
+            units.forEach(u => {
+                const opt = document.createElement("option");
+                opt.value = u.unit_id;
+                opt.textContent = `【${u.subject}】${u.title} (${u.grade})`;
+                select.appendChild(opt);
+            });
+        }
+
+        async function loadCloudUnits() {
+            const gasUrl = localStorage.getItem("cfg_gas_url");
+            const token = localStorage.getItem("cfg_token");
+            const statusEl = document.getElementById("unit-sync-status");
+
+            if (gasUrl && token) {
+                try {
+                    const res = await fetch(`${gasUrl}?action=getData&token=${encodeURIComponent(token)}`);
+                    const json = await res.json();
+                    if (json.status === "ok" && json.data && Array.isArray(json.data.units) && json.data.units.length > 0) {
+                        populateUnitDropdown(json.data.units);
+                        if (statusEl) statusEl.innerText = `✅ 已從 Google 試算表同步 ${json.data.units.length} 個中文科目關卡`;
+                        return;
+                    }
+                } catch (e) {
+                    console.warn("讀取雲端 Units 失敗，改用內建清單", e);
+                }
+            }
+            populateUnitDropdown(DEFAULT_UNITS);
+            if (statusEl) statusEl.innerText = "ℹ️ 目前載入預設科目關卡清單（若已在 index.html 設定雲端連線，重整即可同步）";
+        }
+
+        // 讀取純文字 / Markdown 檔案內容
+        function readTextFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => reject(new Error("讀取 Markdown 檔案失敗"));
+                reader.readAsText(file, "UTF-8");
+            });
+        }
+
+        // 壓縮圖片檔
+        function compressImage(file, maxWidth = 1600) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        const scale = Math.min(1, maxWidth / img.width);
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const base64 = canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+                        resolve(base64);
+                    };
+                    img.onerror = () => reject(new Error("圖片載入失敗，請確認檔案格式為 JPG/PNG 或改上傳 .md 檔"));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error("讀取檔案失敗"));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function cancelAnalysis() {
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
+        }
+
+        async function analyzeContent() {
+            const apiKey = localStorage.getItem("gemini_api_key");
+            const fileInput = document.getElementById("photo-input");
+            const sourceType = document.getElementById("source-type").value;
+            const unitSelect = document.getElementById("target-unit-select");
+            
+            const unitId = parseInt(unitSelect.value) || 1;
+            selectedUnitLabel = unitSelect.options[unitSelect.selectedIndex]?.textContent || `單元 ${unitId}`;
+
+            if (!apiKey) return alert("請先在上方輸入並點擊「儲存金鑰」按鈕保存 Gemini API Key！");
+            if (!fileInput.files.length) return alert("請先選擇教材圖片或 .md 檔案！");
+
+            const file = fileInput.files[0];
+            const isMarkdown = /\.(md|markdown|txt)$/i.test(file.name) || file.type === "text/markdown" || file.type === "text/plain";
+
+            const btn = document.getElementById("analyze-btn");
+            const cancelBtn = document.getElementById("cancel-btn");
+            const status = document.getElementById("status-msg");
+
+            btn.disabled = true;
+            btn.classList.add("opacity-50", "cursor-not-allowed");
+            cancelBtn.classList.remove("hidden");
+
+            currentAbortController = new AbortController();
+
+            try {
+                const prompts = {
+                    exam: "請萃取教材中的題目轉為標準化選擇題（是非題轉為2選項，計算題或填空題請設計合理干擾選項轉為四選一）。若題目有標記錯題或重點星號，請將 is_boss 設為 true。",
+                    textbook: "請閱讀這份課文重點內容，為國小五年級學生設計觀念理解選擇題，並附上白話解析。",
+                    vocab: "請辨識這份英文單字表，為每個單字設計一個「看英文單字選正確中文解釋」的四選一題目（題幹請保留英文單字以便語音朗讀），explanation 欄位請附上詞性與一句簡單生活例句。"
+                };
+
+                const schemaInstruction = `${prompts[sourceType]}
+請嚴格回傳 JSON 陣列（不要加 Markdown 符號），欄位格式如下：
+[
+  {
+    "question_text": "題目敘述",
+    "opt_a": "選項A",
+    "opt_b": "選項B",
+    "opt_c": "選項C（若是非題可留空字串）",
+    "opt_d": "選項D（若是非題可留空字串）",
+    "answer_idx": 0,
+    "explanation": "白話觀念解析",
+    "is_boss": false
+  }
+]`;
+
+                let requestParts = [];
+
+                if (isMarkdown) {
+                    status.innerText = `⏳ 正在讀取 Markdown 檔「${file.name}」並呼叫 Gemini AI 解析（若單字量較多約需 10～25 秒）...`;
+                    const mdText = await readTextFile(file);
+                    if (!mdText.trim()) throw new Error("Markdown 檔案內容為空！");
+                    requestParts = [
+                        { text: `${schemaInstruction}\n\n以下是教材 Markdown 內容：\n---\n${mdText}` }
+                    ];
+                } else {
+                    status.innerText = `⏳ 正在針對「${selectedUnitLabel}」壓縮圖片並呼叫 Gemini AI 解析教材，約需 5～10 秒...`;
+                    const base64Img = await compressImage(file);
+                    requestParts = [
+                        { text: schemaInstruction },
+                        { inline_data: { mime_type: "image/jpeg", data: base64Img } }
+                    ];
+                }
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    signal: currentAbortController.signal,
+                    body: JSON.stringify({
+                        contents: [{ parts: requestParts }],
+                        generationConfig: { response_mime_type: "application/json" }
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || "API 呼叫失敗");
+
+                const rawText = data.candidates[0].content.parts[0].text;
+                const items = JSON.parse(rawText);
+
+                parsedRows = items.map((item, index) => ({
+                    question_id: Date.now() + index,
+                    unit_id: unitId,
+                    question_text: item.question_text,
+                    opt_a: item.opt_a || "",
+                    opt_b: item.opt_b || "",
+                    opt_c: item.opt_c || "",
+                    opt_d: item.opt_d || "",
+                    answer_idx: Number(item.answer_idx) || 0,
+                    explanation: item.explanation || "",
+                    is_boss: item.is_boss ? "TRUE" : "FALSE"
+                }));
+
+                renderPreview();
+                status.innerText = `✅ 解析完成！共萃取 ${parsedRows.length} 題（已自動對應代碼 unit_id = ${unitId}），請下載 Excel 進行最終審核。`;
+            } catch (err) {
+                if (err.name === "AbortError") {
+                    status.innerText = "🛑 已手動中斷 AI 辨識作業。";
+                } else {
+                    status.innerText = `❌ 解析失敗：${err.message}`;
+                }
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove("opacity-50", "cursor-not-allowed");
+                cancelBtn.classList.add("hidden");
+                currentAbortController = null;
+            }
+        }
+
+        function renderPreview() {
+            const tbody = document.getElementById("preview-tbody");
+            tbody.innerHTML = parsedRows.map(r => `
+                <tr>
+                    <td class="p-2 text-amber-300 font-bold whitespace-nowrap">${selectedUnitLabel} <span class="text-slate-400 font-normal">(ID:${r.unit_id})</span></td>
+                    <td class="p-2 max-w-xs truncate">${r.question_text}</td>
+                    <td class="p-2 text-slate-400">${r.opt_a} / ${r.opt_b}...</td>
+                    <td class="p-2 text-amber-400 font-bold">${r.answer_idx}</td>
+                    <td class="p-2">${r.is_boss === "TRUE" ? "🔥 TRUE" : "FALSE"}</td>
+                </tr>
+            `).join("");
+            document.getElementById("preview-section").classList.remove("hidden");
+        }
+
+        function downloadExcel() {
+            if (!parsedRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(parsedRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Questions");
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const safeLabel = selectedUnitLabel.replace(/[【】()（）\s]/g, "_").replace(/_+/g, "_");
+            XLSX.writeFile(wb, `待審核題庫${safeLabel}${dateStr}.xlsx`);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("gemini-key").value = localStorage.getItem("gemini_api_key") || "";
+
+            document.getElementById("btn-save-key").addEventListener("click", () => {
+                const key = document.getElementById("gemini-key").value.trim();
+                localStorage.setItem("gemini_api_key", key);
+                alert("API Key 已安全儲存於本機瀏覽器！");
+            });
+
+            document.getElementById("analyze-btn").addEventListener("click", analyzeContent);
+            document.getElementById("cancel-btn").addEventListener("click", cancelAnalysis);
+            document.getElementById("btn-download-excel").addEventListener("click", downloadExcel);
+
+            loadCloudUnits();
+        });
+    </script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4">
+    <div class="max-w-3xl mx-auto space-y-5">
+        <header class="flex flex-wrap items-center justify-between bg-slate-800 p-4 rounded-xl border border-slate-700 gap-2">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-amber-400">📸 家長建題工作台（圖片 & Markdown 雙模版）</h1>
+                <p id="unit-sync-status" class="text-xs text-slate-400">正在載入關卡清單...</p>
+            </div>
+            <a href="index.html" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-lg text-xs sm:text-sm">返回遊戲小島</a>
+        </header>
+
+        <section class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+            <label class="block text-xs font-bold text-slate-300">🔑 Google Gemini API Key（僅存於本機瀏覽器 localStorage，絕不外流）：</label>
+            <div class="flex gap-2">
+                <input type="password" id="gemini-key" placeholder="貼上 AIzaSy 開頭的 API Key..." class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-xs text-white">
+                <button id="btn-save-key" type="button" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs cursor-pointer">
+                    儲存金鑰
+                </button>
+            </div>
+        </section>
+
+        <section class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+            <h2 class="text-base font-bold text-sky-400">步驟 1：選擇科目關卡並上傳圖片或 Markdown (.md) 檔</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">教材類型：</label>
+                    <select id="source-type" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-xs text-white">
+                        <option value="exam">1. 學校考卷／評量（自動抓錯題）</option>
+                        <option value="textbook">2. 課本內文（AI 依重點出題）</option>
+                        <option value="vocab">3. 英文單字表（補詞性與例句）</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">科目與關卡單元（自動對應代碼）：</label>
+                    <select id="target-unit-select" class="w-full bg-slate-900 border border-amber-500/60 rounded-lg p-2 text-xs text-amber-300 font-bold">
+                        <option value="1">載入中...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">選擇圖片或 .md 檔案：</label>
+                    <input type="file" id="photo-input" accept="image/*,.md,.markdown,.txt" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white cursor-pointer">
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button id="analyze-btn" type="button" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer transition">
+                    🤖 開始 AI 辨識並預覽題目
+                </button>
+                <button id="cancel-btn" type="button" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-lg text-sm cursor-pointer transition">
+                    ⏹️ 中斷辨識
+                </button>
+            </div>
+            <p id="status-msg" class="text-xs text-amber-300"></p>
+        </section>
+
+        <section id="preview-section" class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-emerald-400">步驟 2：預覽解析結果並下載 Excel 審核</h2>
+                <button id="btn-download-excel" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm cursor-pointer">
+                    📥 下載標準 Excel (.xlsx) 審核檔
+                </button>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-900 text-slate-400">
+                        <tr>
+                            <th class="p-2">歸屬科目關卡（Excel代碼）</th>
+                            <th class="p-2">題目／單字</th>
+                            <th class="p-2">選項／釋義</th>
+                            <th class="p-2">正解索引</th>
+                            <th class="p-2">重點錯題</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-tbody" class="divide-y divide-slate-700"></tbody>
+                </table>
+            </div>
+            <p class="text-xs text-slate-400">
+                💡 匯出的 Excel 檔案已自動填入標準的 <code class="text-amber-300">unit_id</code> 數字代碼，審核微調後直接複製貼上到 Google 試算表 <code class="text-amber-300">Questions</code> 分頁即可！
+            </p>
+        </section>
+    </div>
+</body>
+</html>
