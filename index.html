@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時空科學小島｜雲端探險版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+        body { font-family: 'Segoe UI', "Microsoft JhengHei", sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center p-3 select-none">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full max-w-5xl flex flex-wrap items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl p-3 mb-4 shadow-lg gap-2">
+        <div class="flex items-center gap-3">
+            <div class="text-3xl">🏝️</div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">時空科學小島</h1>
+                <p id="sync-status" class="text-xs text-slate-400">尚未設定雲端連線（目前為離線展示模式）</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btn-open-config" type="button" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer">
+                🔑 連線設定
+            </button>
+            <a href="admin.html" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm">
+                ⚙️ 家長建題
+            </a>
+            <button id="btn-open-report" type="button" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold px-4 py-2 rounded-lg shadow text-xs sm:text-sm cursor-pointer">
+                🏆 戰績診斷單
+            </button>
+        </div>
+    </header>
+
+    <!-- 年級與科目島嶼切換列（含國語、數學） -->
+    <div class="w-full max-w-5xl flex flex-wrap items-center justify-between bg-slate-800/60 border border-slate-700/80 rounded-xl p-2.5 mb-4 gap-2">
+        <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">學期：</span>
+            <select id="grade-filter" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-xs text-amber-300 font-bold">
+                <option value="五上">五年級上學期</option>
+                <option value="五下">五年級下學期</option>
+                <option value="六上">六年級上學期</option>
+            </select>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="subject-tabs">
+            <button type="button" class="sub-tab bg-amber-500 text-white px-3 py-1 rounded-lg text-xs font-bold cursor-pointer" data-sub="ALL">全部島嶼</button>
+            <button type="button" class="sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer" data-sub="國語">📖 國語閣</button>
+            <button type="button" class="sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer" data-sub="數學">📐 數學塔</button>
+            <button type="button" class="sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer" data-sub="社會">🏛️ 社會島</button>
+            <button type="button" class="sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer" data-sub="自然">🔬 自然島</button>
+            <button type="button" class="sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer" data-sub="英語">⛵ 英語港</button>
+        </div>
+    </div>
+
+    <!-- 主遊戲區 -->
+    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+        <section class="lg:col-span-2 bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden min-h-[380px]">
+            <div class="absolute inset-0 bg-gradient-to-b from-sky-900/40 via-slate-900/80 to-slate-900 pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center flex-1 py-4">
+                <span class="bg-slate-700/80 border border-slate-600 text-xs px-3 py-1 rounded-full text-slate-300 mb-5">
+                    領土開拓進度：<span id="island-progress" class="text-amber-400 font-bold">0 / 0</span>
+                </span>
+                <div class="w-full max-w-lg bg-gradient-to-b from-amber-800/30 to-amber-950/60 border-2 border-amber-600/40 rounded-3xl p-4 shadow-2xl">
+                    <div id="island-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+            <p class="relative z-10 text-center text-xs text-slate-400 mt-2">
+                💡 防刷題規則：僅「首次答對新題」或「成功修補錯題」可獲得建材與裝備！
+            </p>
+        </section>
+
+        <section class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+                <h2 class="text-base font-bold text-slate-300 mb-3 border-b border-slate-700 pb-2">🧭 探險家裝備庫</h2>
+                <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-4 flex items-center gap-4 mb-4">
+                    <div class="relative w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center text-3xl border border-slate-700">
+                        <span>🧑‍🔬</span>
+                        <div id="equipped-overlays" class="absolute inset-0 pointer-events-none"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Explorer_01</h3>
+                        <p id="gear-count" class="text-xs text-slate-400 mt-1">已穿戴：0 件</p>
+                    </div>
+                </div>
+                <div id="gear-grid" class="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 題目挑戰視窗（新增英語港語音朗讀按鈕與下一題無縫切換） -->
+    <div id="quiz-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button type="button" data-close="quiz-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer" title="暫時離開關卡">✕</button>
+            <div class="flex flex-wrap items-center gap-2 mb-1 pr-6">
+                <h2 id="quiz-title" class="text-lg font-bold text-white">關卡挑戰</h2>
+                <span id="boss-badge" class="hidden bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">🔥 考卷錯題 Boss</span>
+                <span id="practice-badge" class="hidden bg-slate-600 text-slate-200 text-[10px] px-2 py-0.5 rounded-full">已精熟（練習不發資源）</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-amber-400 mb-3 border-b border-slate-700/80 pb-2">
+                <span id="quiz-subject"></span>
+                <span id="quiz-unit-progress" class="text-slate-300 font-bold"></span>
+            </div>
+
+            <!-- 英語港專用：語音朗讀控制列 -->
+            <div id="english-audio-bar" class="hidden mb-3 flex flex-wrap items-center gap-2 bg-sky-950/60 border border-sky-700/60 rounded-xl p-2.5">
+                <button id="btn-speak-normal" type="button" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition shadow">
+                    🔊 朗讀單字 / 題目
+                </button>
+                <button id="btn-speak-slow" type="button" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 cursor-pointer transition">
+                    🐢 慢速發音
+                </button>
+                <span id="speak-preview-text" class="text-[11px] text-sky-300/90 truncate max-w-[200px] sm:max-w-[240px]"></span>
+            </div>
+
+            <p id="question-text" class="text-sm sm:text-base text-slate-100 mb-4 leading-relaxed font-medium"></p>
+            <div id="options-container" class="space-y-2.5"></div>
+            
+            <!-- 作答回饋與下一題操作區 -->
+            <div id="feedback-container" class="hidden mt-4 p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+            <div id="quiz-next-actions" class="hidden mt-4 flex flex-col sm:flex-row gap-2">
+                <button id="btn-next-question" type="button" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition">
+                    ➡️ 挑戰下一題
+                </button>
+                <button type="button" data-close="quiz-modal" class="close-modal-btn bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm cursor-pointer transition">
+                    返回小島
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 雲端連線設定視窗 -->
+    <div id="config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+            <button type="button" data-close="config-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+            <h2 class="text-lg font-bold text-amber-400">🔑 裝置連線設定（本機安全儲存）</h2>
+            <p class="text-xs text-slate-400">此設定僅保存在您目前這台裝置的瀏覽器中，不會外流。</p>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">Google Apps Script Web App 網址（/exec 結尾）：</label>
+                <input type="text" id="cfg-gas-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-xs text-white">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">存取驗證權杖（Secret Token）：</label>
+                <input type="password" id="cfg-token" placeholder="輸入自訂驗證密碼" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-xs text-white">
+            </div>
+            <button id="btn-save-config" type="button" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 rounded-lg text-sm cursor-pointer">
+                儲存設定並同步雲端題庫
+            </button>
+        </div>
+    </div>
+
+    <!-- 學習診斷報告視窗 -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div id="report-card" class="bg-slate-800 border border-slate-600 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center relative">
+            <button type="button" data-close="report-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+            <span class="text-3xl">📜</span>
+            <input type="text" id="student-name" value="小探險家" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1 text-center w-40 text-sm text-amber-400 font-bold mt-2 block mx-auto">
+            <h3 class="text-lg font-bold text-white my-3">學習弱點診斷與戰績單</h3>
+            <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4 mb-4 text-left space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-400">已精通題數：</span><span id="stat-mastered" class="text-emerald-400 font-bold">0 題</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">最需加強單元：</span><span id="stat-weak-unit" class="text-rose-400 font-bold">無</span></div>
+                <div class="pt-2 border-t border-slate-700/60">
+                    <p class="text-[11px] text-slate-400 mb-1">🎯 尚未修補的弱點筆記：</p>
+                    <ul id="weakness-list" class="text-[11px] text-rose-300 space-y-1 pl-4 list-disc"></ul>
+                </div>
+            </div>
+            <button id="btn-capture-report" type="button" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">
+                🖼️ 下載戰績圖片 (PNG)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const DEMO_DATA = {
+            units: [
+                { unit_id: 1, grade: "五上", subject: "社會", title: "八仙洞營地", building_name: "八仙洞營地", building_icon: "⛺", gear_name: "營火火把", gear_icon: "🔥" },
+                { unit_id: 2, grade: "五上", subject: "社會", title: "卑南石板聚落", building_name: "卑南聚落", building_icon: "🗿", gear_name: "人獸形玉耳飾", gear_icon: "📿" },
+                { unit_id: 3, grade: "五上", subject: "自然", title: "海鹽結晶曬場", building_name: "海鹽結晶場", building_icon: "🧂", gear_name: "實驗護目鏡", gear_icon: "🥽" },
+                { unit_id: 5, grade: "五上", subject: "英語", title: "基礎航海補給站", building_name: "單字貿易港", building_icon: "⛵", gear_name: "航海望遠鏡", gear_icon: "🔭" }
+            ],
+            questions: [
+                { question_id: 101, unit_id: 1, question_text: "考古學家在臺東八仙洞發現的史前遺跡，主要呈現了當時人類的哪一種生活技能？", options: ["A) 大規模農業定居", "B) 使用打製石器與火", "C) 煉鐵與海外貿易", "D) 製作精美陶罐"], answer_idx: 1, explanation: "八仙洞屬於舊石器時代，以「打製石器與火」為特徵。", is_boss: false },
+                { question_id: 102, unit_id: 2, question_text: "新石器時代的卑南遺址出土了玉器，原料推測來自哪裡？", options: ["A) 花蓮豐田玉", "B) 國外進口玻璃", "C) 本地鐵礦", "D) 澎湖玄武岩"], answer_idx: 0, explanation: "玉器原料多來自花蓮豐田，顯示史前人類已有島內交換互動。", is_boss: true },
+                { question_id: 103, unit_id: 3, question_text: "想要將溶解在水中的食鹽回收，下列哪種方法正確？", options: ["A) 裝在密封袋中", "B) 持續攪拌", "C) 裝在蒸發皿中加熱或日曬", "D) 加入更多水"], answer_idx: 2, explanation: "水加熱或日曬會蒸發，但食鹽不會一起蒸發，可回收結晶。", is_boss: false },
+                { question_id: 105, unit_id: 5, question_text: "單字「adventure」的中文意思是什麼？", options: ["A) 冒險、奇遇", "B) 科學實驗", "C) 歷史古蹟", "D) 交通工具"], answer_idx: 0, explanation: "adventure (n.) 冒險。例句：We are ready for a new island adventure!", is_boss: false }
+            ]
+        };
+
+        let appData = DEMO_DATA;
+        let currentSubject = "ALL";
+        let activeUnit = null;
+        let currentQuestion = null;
+        let currentSpeakTarget = ""; // 存放目前英語題目要朗讀的英文內容
+        let localProgress = JSON.parse(localStorage.getItem("island_progress_v2")) || {
+            masteredIds: [],
+            wrongIds: [],
+            equippedUnitIds: []
+        };
+
+        // --- 英語語音朗讀引擎 (Web Speech API) ---
+        function extractEnglishForSpeech(text) {
+            if (!text) return "";
+            // 移除開頭選項代號如 "A) " 或 "B. "
+            const cleaned = text.replace(/^[A-Da-d][\)\.\:：\s]+/, "").trim();
+            // 抓取題目中的所有英文字母、單字與常見英文標點符號
+            const matches = cleaned.match(/[A-Za-z][A-Za-z0-9\s\-\'\,\.\?\!\/]*/g);
+            if (matches && matches.length > 0) {
+                return matches.map(s => s.trim()).filter(Boolean).join(", ");
+            }
+            return cleaned;
+        }
+
+        function speakEnglishText(text, rate = 0.95) {
+            if (!("speechSynthesis" in window)) {
+                alert("您目前的瀏覽器不支援語音朗讀功能，建議改用 Edge 或 Chrome。");
+                return;
+            }
+            const target = extractEnglishForSpeech(text);
+            if (!target) return;
+
+            window.speechSynthesis.cancel(); // 停止前一段尚未念完的語音
+            const utter = new SpeechSynthesisUtterance(target);
+            utter.lang = "en-US";
+            utter.rate = rate;
+            utter.pitch = 1.0;
+
+            // 優先挑選自然美式英語發音
+            const voices = window.speechSynthesis.getVoices();
+            const preferredVoice = voices.find(v => v.lang === "en-US" && (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Aria") || v.name.includes("Jenny")))
+                || voices.find(v => v.lang.startsWith("en-"));
+            if (preferredVoice) utter.voice = preferredVoice;
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        // 預載系統語音列表（部分瀏覽器需觸發一次 getVoices）
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function showModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove("hidden");
+                el.classList.add("flex");
+            }
+        }
+
+        function hideModal(id) {
+            if (id === "quiz-modal" && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add("hidden");
+                el.classList.remove("flex");
+            }
+        }
+
+        async function initApp() {
+            const gasUrl = localStorage.getItem("cfg_gas_url");
+            const token = localStorage.getItem("cfg_token");
+            if (gasUrl && token) {
+                try {
+                    document.getElementById("sync-status").innerText = "⏳ 正在同步 Google 雲端題庫...";
+                    const res = await fetch(`${gasUrl}?action=getData&token=${encodeURIComponent(token)}`);
+                    const json = await res.json();
+                    if (json.status === "ok" && json.data) {
+                        appData = json.data;
+                        if (json.data.progress) {
+                            localProgress = json.data.progress;
+                            localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+                        }
+                        document.getElementById("sync-status").innerText = "✅ 已連線 Google 雲端試算表";
+                    } else {
+                        document.getElementById("sync-status").innerText = "⚠️ 雲端回應錯誤：" + (json.message || "Token 錯誤");
+                    }
+                } catch (e) {
+                    document.getElementById("sync-status").innerText = "⚠️ 雲端連線失敗，切換為離線模式";
+                }
+            }
+            renderAll();
+        }
+
+        async function syncProgressToCloud() {
+            const gasUrl = localStorage.getItem("cfg_gas_url");
+            const token = localStorage.getItem("cfg_token");
+            if (!gasUrl || !token) return;
+            try {
+                await fetch(gasUrl, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        token: token,
+                        user_id: "Explorer_01",
+                        masteredIds: localProgress.masteredIds,
+                        wrongIds: localProgress.wrongIds,
+                        equippedUnitIds: localProgress.equippedUnitIds
+                    })
+                });
+            } catch (e) {
+                console.warn("雲端進度同步失敗", e);
+            }
+        }
+
+        function renderAll() {
+            const grade = document.getElementById("grade-filter").value;
+            const filteredUnits = (appData.units || []).filter(u =>
+                u.grade === grade && (currentSubject === "ALL" || u.subject === currentSubject)
+            );
+
+            const grid = document.getElementById("island-grid");
+            const gearGrid = document.getElementById("gear-grid");
+            const overlays = document.getElementById("equipped-overlays");
+            grid.innerHTML = "";
+            gearGrid.innerHTML = "";
+            overlays.innerHTML = "";
+
+            let unlockedCount = 0;
+
+            filteredUnits.forEach((unit, idx) => {
+                const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
+                const masteredInUnit = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id));
+                const isUnlocked = unitQs.length > 0 && masteredInUnit.length > 0;
+                const isAllMastered = unitQs.length > 0 && masteredInUnit.length === unitQs.length;
+                if (isUnlocked) unlockedCount++;
+
+                const hasUnfixedBoss = unitQs.some(q => (q.is_boss || localProgress.wrongIds.includes(q.question_id)) && !localProgress.masteredIds.includes(q.question_id));
+
+                const plot = document.createElement("div");
+                plot.className = `p-3 rounded-xl border text-center cursor-pointer transition transform hover:scale-105 relative ${
+                    isAllMastered ? "bg-emerald-950/50 border-emerald-500/80 shadow-lg" :
+                    isUnlocked ? "bg-slate-800/90 border-amber-500/70 shadow-lg" : "bg-slate-900/60 border-dashed border-slate-600"
+                }`;
+                plot.innerHTML = `
+                    ${hasUnfixedBoss ? '<span class="absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">🔥錯題</span>' : 
+                      isAllMastered ? '<span class="absolute -top-2 -right-2 bg-emerald-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">⭐全破</span>' : ''}
+                    <div class="text-3xl mb-1">${isUnlocked ? unit.building_icon : "🚧"}</div>
+                    <div class="text-xs font-bold ${isAllMastered ? "text-emerald-300" : isUnlocked ? "text-amber-300" : "text-slate-400"}">${unit.building_name}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${unit.subject}・已精熟 ${masteredInUnit.length}/${unitQs.length}</div>
+                `;
+                plot.addEventListener("click", () => startUnitQuiz(unit));
+                grid.appendChild(plot);
+
+                const isEquipped = localProgress.equippedUnitIds.includes(unit.unit_id);
+                const gBtn = document.createElement("button");
+                gBtn.type = "button";
+                gBtn.disabled = !isUnlocked;
+                gBtn.className = `p-2.5 rounded-lg border text-xs flex items-center gap-2 transition ${
+                    !isUnlocked ? "bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed" :
+                    isEquipped ? "bg-amber-900/40 border-amber-500 text-amber-200 cursor-pointer" : "bg-slate-900/80 border-slate-700 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                }`;
+                gBtn.innerHTML = `<span class="text-base">${unit.gear_icon}</span><span class="truncate">${unit.gear_name}</span>`;
+                gBtn.addEventListener("click", () => toggleEquip(unit.unit_id));
+                gearGrid.appendChild(gBtn);
+
+                if (isUnlocked && isEquipped) {
+                    const pos = ["-top-2 -right-1", "top-3 -right-2", "bottom-1 -right-1", "-top-2 -left-1", "top-4 -left-2", "bottom-1 -left-1"];
+                    const sp = document.createElement("span");
+                    sp.className = `absolute ${pos[idx % pos.length]} text-sm float-anim`;
+                    sp.innerText = unit.gear_icon;
+                    overlays.appendChild(sp);
+                }
+            });
+
+            document.getElementById("island-progress").innerText = `${unlockedCount} / ${filteredUnits.length}`;
+            document.getElementById("gear-count").innerText = `已穿戴：${localProgress.equippedUnitIds.length} 件`;
+        }
+
+        function startUnitQuiz(unit) {
+            activeUnit = unit;
+            const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
+            if (unitQs.length === 0) return alert("此單元尚無題目！");
+
+            const unmastered = unitQs.filter(q => !localProgress.masteredIds.includes(q.question_id));
+            let pool = unmastered.length > 0 ? unmastered : unitQs;
+            if (pool.length > 1 && currentQuestion) {
+                pool = pool.filter(q => q.question_id !== currentQuestion.question_id);
+            }
+            currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+
+            const masteredCount = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id)).length;
+            const isAlreadyMastered = localProgress.masteredIds.includes(currentQuestion.question_id);
+
+            document.getElementById("quiz-title").innerText = `挑戰：${unit.building_name}`;
+            document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
+            document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
+            document.getElementById("question-text").innerText = currentQuestion.question_text;
+
+            // 判斷是否為「英語」科目，顯示或隱藏語音朗讀控制列
+            const audioBar = document.getElementById("english-audio-bar");
+            const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
+            if (isEnglish) {
+                currentSpeakTarget = extractEnglishForSpeech(currentQuestion.question_text);
+                // 若題幹沒有英文單字（例如中文問「蘋果的英文是？」），則抓取正確答案選項的英文作為朗讀目標
+                if (!/[A-Za-z]/.test(currentSpeakTarget)) {
+                    const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
+                    currentSpeakTarget = extractEnglishForSpeech(correctOpt);
+                }
+                document.getElementById("speak-preview-text").innerText = currentSpeakTarget ? `發音內容：「${currentSpeakTarget}」` : "";
+                audioBar.classList.remove("hidden");
+            } else {
+                currentSpeakTarget = "";
+                audioBar.classList.add("hidden");
+            }
+
+            document.getElementById("boss-badge").classList.toggle("hidden", !currentQuestion.is_boss);
+            document.getElementById("practice-badge").classList.toggle("hidden", !isAlreadyMastered);
+
+            const optsDiv = document.getElementById("options-container");
+            optsDiv.innerHTML = "";
+            currentQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-opt-btn w-full text-left bg-slate-900/70 hover:bg-slate-700 border border-slate-700 p-3 rounded-xl text-sm transition cursor-pointer";
+                btn.innerText = opt;
+                btn.addEventListener("click", () => checkAnswer(unit, idx, isAlreadyMastered));
+                optsDiv.appendChild(btn);
+            });
+
+            document.getElementById("feedback-container").classList.add("hidden");
+            document.getElementById("quiz-next-actions").classList.add("hidden");
+            showModal("quiz-modal");
+        }
+
+        function checkAnswer(unit, chosenIdx, isAlreadyMastered) {
+            const isCorrect = chosenIdx === currentQuestion.answer_idx;
+            const fb = document.getElementById("feedback-container");
+            const nextActions = document.getElementById("quiz-next-actions");
+            const nextBtn = document.getElementById("btn-next-question");
+
+            const allOptBtns = document.querySelectorAll(".quiz-opt-btn");
+            allOptBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-slate-700", "cursor-pointer");
+                if (idx === currentQuestion.answer_idx) {
+                    btn.className = "quiz-opt-btn w-full text-left bg-emerald-900/60 border-2 border-emerald-500 text-emerald-100 p-3 rounded-xl text-sm font-bold";
+                } else if (idx === chosenIdx && !isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left bg-rose-900/60 border-2 border-rose-500 text-rose-100 p-3 rounded-xl text-sm";
+                } else {
+                    btn.className = "quiz-opt-btn w-full text-left bg-slate-900/40 border border-slate-800 text-slate-500 p-3 rounded-xl text-sm";
+                }
+            });
+
+            // 若為英語關卡，作答後自動念出正確英文單字或例句強化記憶
+            const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
+            if (isEnglish) {
+                const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
+                const engInCorrectOpt = extractEnglishForSpeech(correctOpt);
+                if (/[A-Za-z]/.test(engInCorrectOpt)) {
+                    speakEnglishText(engInCorrectOpt, 0.9);
+                } else if (currentSpeakTarget) {
+                    speakEnglishText(currentSpeakTarget, 0.9);
+                }
+            }
+
+            fb.classList.remove("hidden");
+
+            if (isCorrect) {
+                if (!isAlreadyMastered) {
+                    localProgress.masteredIds.push(currentQuestion.question_id);
+                    localProgress.wrongIds = localProgress.wrongIds.filter(id => id !== currentQuestion.question_id);
+                    fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-emerald-950/90 border border-emerald-600 text-emerald-200";
+                    fb.innerHTML = `🎉 答對新題目！獲得建材並解鎖：<strong>${unit.gear_icon} ${unit.gear_name}</strong><br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
+                } else {
+                    fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-slate-700/80 border border-slate-500 text-slate-200";
+                    fb.innerHTML = `✅ 複習正確！（此題已精熟，不重複發放建材）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
+                }
+            } else {
+                if (!localProgress.wrongIds.includes(currentQuestion.question_id)) {
+                    localProgress.wrongIds.push(currentQuestion.question_id);
+                }
+                fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-rose-950/90 border border-rose-600 text-rose-200";
+                fb.innerHTML = `❌ 答錯囉，已加入「錯題修補清單」！<br><span class="block mt-1 font-bold">💡 ${currentQuestion.explanation}</span>`;
+            }
+
+            const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
+            const masteredCount = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id)).length;
+            const remainingCount = unitQs.length - masteredCount;
+            document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
+
+            if (remainingCount > 0) {
+                nextBtn.innerText = `➡️ 挑戰下一題（本關還剩 ${remainingCount} 題未精熟）`;
+                nextBtn.className = "flex-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
+            } else {
+                nextBtn.innerText = `🔄 再隨機複習一題（本關已全數精熟！）`;
+                nextBtn.className = "flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
+            }
+
+            nextActions.classList.remove("hidden");
+
+            localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+            syncProgressToCloud();
+            renderAll();
+        }
+
+        function toggleEquip(unitId) {
+            const idx = localProgress.equippedUnitIds.indexOf(unitId);
+            if (idx > -1) localProgress.equippedUnitIds.splice(idx, 1);
+            else localProgress.equippedUnitIds.push(unitId);
+            localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+            syncProgressToCloud();
+            renderAll();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("btn-open-config").addEventListener("click", () => {
+                document.getElementById("cfg-gas-url").value = localStorage.getItem("cfg_gas_url") || "";
+                document.getElementById("cfg-token").value = localStorage.getItem("cfg_token") || "";
+                showModal("config-modal");
+            });
+
+            document.getElementById("btn-save-config").addEventListener("click", () => {
+                localStorage.setItem("cfg_gas_url", document.getElementById("cfg-gas-url").value.trim());
+                localStorage.setItem("cfg_token", document.getElementById("cfg-token").value.trim());
+                hideModal("config-modal");
+                initApp();
+            });
+
+            // 綁定英語語音朗讀按鈕（正常語速 & 慢速）
+            document.getElementById("btn-speak-normal").addEventListener("click", () => {
+                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.95);
+            });
+            document.getElementById("btn-speak-slow").addEventListener("click", () => {
+                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.65);
+            });
+
+            document.getElementById("btn-next-question").addEventListener("click", () => {
+                if (activeUnit) startUnitQuiz(activeUnit);
+            });
+
+            document.getElementById("btn-open-report").addEventListener("click", () => {
+                document.getElementById("stat-mastered").innerText = `${localProgress.masteredIds.length} 題`;
+                const weakQs = (appData.questions || []).filter(q => localProgress.wrongIds.includes(q.question_id));
+                const list = document.getElementById("weakness-list");
+                list.innerHTML = weakQs.length === 0
+                    ? "<li>目前觀念全數精通，沒有待修補弱點！</li>"
+                    : weakQs.map(q => `<li>${q.explanation}</li>`).join("");
+
+                if (weakQs.length > 0) {
+                    const weakUnit = (appData.units || []).find(u => u.unit_id === weakQs[0].unit_id);
+                    document.getElementById("stat-weak-unit").innerText = weakUnit ? `${weakUnit.subject}－${weakUnit.title}` : "待加強";
+                } else {
+                    document.getElementById("stat-weak-unit").innerText = "無";
+                }
+                showModal("report-modal");
+            });
+
+            document.getElementById("btn-capture-report").addEventListener("click", () => {
+                const name = document.getElementById("student-name").value || "小探險家";
+                html2canvas(document.getElementById("report-card")).then(canvas => {
+                    const link = document.createElement("a");
+                    link.download = `${name}_學習診斷單.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            });
+
+            document.querySelectorAll(".close-modal-btn").forEach(btn => {
+                btn.addEventListener("click", () => hideModal(btn.dataset.close));
+            });
+
+            document.getElementById("grade-filter").addEventListener("change", renderAll);
+
+            document.querySelectorAll(".sub-tab").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    currentSubject = btn.dataset.sub;
+                    document.querySelectorAll(".sub-tab").forEach(b => {
+                        b.className = b.dataset.sub === currentSubject
+                            ? "sub-tab bg-amber-500 text-white px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
+                            : "sub-tab bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs cursor-pointer";
+                    });
+                    renderAll();
+                });
+            });
+
+            initApp();
+        });
+    </script>
+</body>
+</html>
