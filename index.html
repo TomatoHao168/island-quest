@@ -91,7 +91,7 @@
         </section>
     </main>
 
-    <!-- 題目挑戰視窗（新增英語港語音朗讀按鈕與下一題無縫切換） -->
+    <!-- 題目挑戰視窗 -->
     <div id="quiz-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button type="button" data-close="quiz-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer" title="暫時離開關卡">✕</button>
@@ -100,9 +100,14 @@
                 <span id="boss-badge" class="hidden bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">🔥 考卷錯題 Boss</span>
                 <span id="practice-badge" class="hidden bg-slate-600 text-slate-200 text-[10px] px-2 py-0.5 rounded-full">已精熟（練習不發資源）</span>
             </div>
-            <div class="flex items-center justify-between text-xs text-amber-400 mb-3 border-b border-slate-700/80 pb-2">
+            <div class="flex flex-wrap items-center justify-between text-xs text-amber-400 mb-3 border-b border-slate-700/80 pb-2 gap-2">
                 <span id="quiz-subject"></span>
-                <span id="quiz-unit-progress" class="text-slate-300 font-bold"></span>
+                <div class="flex items-center gap-2">
+                    <span id="quiz-unit-progress" class="text-slate-300 font-bold"></span>
+                    <button id="btn-reset-unit" type="button" class="text-[11px] text-slate-400 hover:text-rose-400 underline cursor-pointer" title="清空本關作答紀錄重新測試">
+                        重置本關進度
+                    </button>
+                </div>
             </div>
 
             <!-- 英語港專用：語音朗讀控制列 -->
@@ -113,7 +118,7 @@
                 <button id="btn-speak-slow" type="button" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-sky-200 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 cursor-pointer transition">
                     🐢 慢速發音
                 </button>
-                <span id="speak-preview-text" class="text-[11px] text-sky-300/90 truncate max-w-[200px] sm:max-w-[240px]"></span>
+                <span id="speak-preview-text" class="text-[11px] text-sky-300/90 truncate max-w-[200px] sm:max-w-[250px]"></span>
             </div>
 
             <p id="question-text" class="text-sm sm:text-base text-slate-100 mb-4 leading-relaxed font-medium"></p>
@@ -193,19 +198,17 @@
         let currentSubject = "ALL";
         let activeUnit = null;
         let currentQuestion = null;
-        let currentSpeakTarget = ""; // 存放目前英語題目要朗讀的英文內容
+        let currentSpeakTarget = "";
         let localProgress = JSON.parse(localStorage.getItem("island_progress_v2")) || {
             masteredIds: [],
             wrongIds: [],
             equippedUnitIds: []
         };
 
-        // --- 英語語音朗讀引擎 (Web Speech API) ---
+        // --- 英語語音朗讀引擎 (高相容性版) ---
         function extractEnglishForSpeech(text) {
             if (!text) return "";
-            // 移除開頭選項代號如 "A) " 或 "B. "
-            const cleaned = text.replace(/^[A-Da-d][\)\.\:：\s]+/, "").trim();
-            // 抓取題目中的所有英文字母、單字與常見英文標點符號
+            const cleaned = String(text).replace(/^[A-Da-d][\)\.\:：\s]+/, "").trim();
             const matches = cleaned.match(/[A-Za-z][A-Za-z0-9\s\-\'\,\.\?\!\/]*/g);
             if (matches && matches.length > 0) {
                 return matches.map(s => s.trim()).filter(Boolean).join(", ");
@@ -213,33 +216,43 @@
             return cleaned;
         }
 
-        function speakEnglishText(text, rate = 0.95) {
+        function speakEnglishText(text, rate = 0.92) {
             if (!("speechSynthesis" in window)) {
-                alert("您目前的瀏覽器不支援語音朗讀功能，建議改用 Edge 或 Chrome。");
+                alert("您目前的瀏覽器不支援語音朗讀功能，建議改用 Edge、Chrome 或 Safari。");
                 return;
             }
             const target = extractEnglishForSpeech(text);
             if (!target) return;
 
-            window.speechSynthesis.cancel(); // 停止前一段尚未念完的語音
-            const utter = new SpeechSynthesisUtterance(target);
-            utter.lang = "en-US";
-            utter.rate = rate;
-            utter.pitch = 1.0;
+            const previewEl = document.getElementById("speak-preview-text");
+            try {
+                // 先重置排程，避免部分瀏覽器卡死在 speaking 狀態
+                window.speechSynthesis.cancel();
 
-            // 優先挑選自然美式英語發音
-            const voices = window.speechSynthesis.getVoices();
-            const preferredVoice = voices.find(v => v.lang === "en-US" && (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Aria") || v.name.includes("Jenny")))
-                || voices.find(v => v.lang.startsWith("en-"));
-            if (preferredVoice) utter.voice = preferredVoice;
+                const utter = new SpeechSynthesisUtterance(target);
+                utter.lang = "en-US";
+                utter.rate = rate;
+                utter.pitch = 1.0;
+                utter.volume = 1.0;
 
-            window.speechSynthesis.speak(utter);
-        }
+                utter.onstart = () => {
+                    if (previewEl) previewEl.innerText = `🔊 正在朗讀：「${target}」`;
+                };
+                utter.onend = () => {
+                    if (previewEl) previewEl.innerText = `發音內容：「${target}」`;
+                };
+                utter.onerror = (e) => {
+                    console.warn("SpeechSynthesis error:", e);
+                    if (previewEl) previewEl.innerText = `⚠️ 無法播放語音（請確認手機未開靜音模式或調高媒體音量）`;
+                };
 
-        // 預載系統語音列表（部分瀏覽器需觸發一次 getVoices）
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.getVoices();
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+                // 延遲 50ms 觸發可避免部分行動瀏覽器 cancel() 後立即 speak() 被吞掉的已知問題
+                setTimeout(() => {
+                    window.speechSynthesis.speak(utter);
+                }, 50);
+            } catch (err) {
+                console.error(err);
+            }
         }
 
         function showModal(id) {
@@ -261,6 +274,19 @@
             }
         }
 
+        // 確保每道題目都有唯一識別碼，避免試算表內重複 ID 導致一題全破
+        function ensureUniqueQuestionIds(questions) {
+            const seen = new Set();
+            return (questions || []).map((q, idx) => {
+                let qid = q.question_id;
+                if (qid === undefined || qid === null || qid === "" || seen.has(String(qid))) {
+                    qid = `q_${q.unit_id}_${idx + 1}`;
+                }
+                seen.add(String(qid));
+                return { ...q, question_id: qid };
+            });
+        }
+
         async function initApp() {
             const gasUrl = localStorage.getItem("cfg_gas_url");
             const token = localStorage.getItem("cfg_token");
@@ -270,6 +296,7 @@
                     const res = await fetch(`${gasUrl}?action=getData&token=${encodeURIComponent(token)}`);
                     const json = await res.json();
                     if (json.status === "ok" && json.data) {
+                        json.data.questions = ensureUniqueQuestionIds(json.data.questions);
                         appData = json.data;
                         if (json.data.progress) {
                             localProgress = json.data.progress;
@@ -306,6 +333,10 @@
             }
         }
 
+        function isIdInList(list, id) {
+            return (list || []).some(item => String(item) === String(id));
+        }
+
         function renderAll() {
             const grade = document.getElementById("grade-filter").value;
             const filteredUnits = (appData.units || []).filter(u =>
@@ -322,13 +353,13 @@
             let unlockedCount = 0;
 
             filteredUnits.forEach((unit, idx) => {
-                const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
-                const masteredInUnit = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id));
+                const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
+                const masteredInUnit = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id));
                 const isUnlocked = unitQs.length > 0 && masteredInUnit.length > 0;
                 const isAllMastered = unitQs.length > 0 && masteredInUnit.length === unitQs.length;
                 if (isUnlocked) unlockedCount++;
 
-                const hasUnfixedBoss = unitQs.some(q => (q.is_boss || localProgress.wrongIds.includes(q.question_id)) && !localProgress.masteredIds.includes(q.question_id));
+                const hasUnfixedBoss = unitQs.some(q => (q.is_boss || isIdInList(localProgress.wrongIds, q.question_id)) && !isIdInList(localProgress.masteredIds, q.question_id));
 
                 const plot = document.createElement("div");
                 plot.className = `p-3 rounded-xl border text-center cursor-pointer transition transform hover:scale-105 relative ${
@@ -345,7 +376,7 @@
                 plot.addEventListener("click", () => startUnitQuiz(unit));
                 grid.appendChild(plot);
 
-                const isEquipped = localProgress.equippedUnitIds.includes(unit.unit_id);
+                const isEquipped = isIdInList(localProgress.equippedUnitIds, unit.unit_id);
                 const gBtn = document.createElement("button");
                 gBtn.type = "button";
                 gBtn.disabled = !isUnlocked;
@@ -372,30 +403,28 @@
 
         function startUnitQuiz(unit) {
             activeUnit = unit;
-            const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
+            const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
             if (unitQs.length === 0) return alert("此單元尚無題目！");
 
-            const unmastered = unitQs.filter(q => !localProgress.masteredIds.includes(q.question_id));
+            const unmastered = unitQs.filter(q => !isIdInList(localProgress.masteredIds, q.question_id));
             let pool = unmastered.length > 0 ? unmastered : unitQs;
             if (pool.length > 1 && currentQuestion) {
-                pool = pool.filter(q => q.question_id !== currentQuestion.question_id);
+                pool = pool.filter(q => String(q.question_id) !== String(currentQuestion.question_id));
             }
             currentQuestion = pool[Math.floor(Math.random() * pool.length)];
 
-            const masteredCount = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id)).length;
-            const isAlreadyMastered = localProgress.masteredIds.includes(currentQuestion.question_id);
+            const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
+            const isAlreadyMastered = isIdInList(localProgress.masteredIds, currentQuestion.question_id);
 
             document.getElementById("quiz-title").innerText = `挑戰：${unit.building_name}`;
             document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
             document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
             document.getElementById("question-text").innerText = currentQuestion.question_text;
 
-            // 判斷是否為「英語」科目，顯示或隱藏語音朗讀控制列
             const audioBar = document.getElementById("english-audio-bar");
             const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
             if (isEnglish) {
                 currentSpeakTarget = extractEnglishForSpeech(currentQuestion.question_text);
-                // 若題幹沒有英文單字（例如中文問「蘋果的英文是？」），則抓取正確答案選項的英文作為朗讀目標
                 if (!/[A-Za-z]/.test(currentSpeakTarget)) {
                     const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
                     currentSpeakTarget = extractEnglishForSpeech(correctOpt);
@@ -427,7 +456,7 @@
         }
 
         function checkAnswer(unit, chosenIdx, isAlreadyMastered) {
-            const isCorrect = chosenIdx === currentQuestion.answer_idx;
+            const isCorrect = chosenIdx === Number(currentQuestion.answer_idx);
             const fb = document.getElementById("feedback-container");
             const nextActions = document.getElementById("quiz-next-actions");
             const nextBtn = document.getElementById("btn-next-question");
@@ -436,7 +465,7 @@
             allOptBtns.forEach((btn, idx) => {
                 btn.disabled = true;
                 btn.classList.remove("hover:bg-slate-700", "cursor-pointer");
-                if (idx === currentQuestion.answer_idx) {
+                if (idx === Number(currentQuestion.answer_idx)) {
                     btn.className = "quiz-opt-btn w-full text-left bg-emerald-900/60 border-2 border-emerald-500 text-emerald-100 p-3 rounded-xl text-sm font-bold";
                 } else if (idx === chosenIdx && !isCorrect) {
                     btn.className = "quiz-opt-btn w-full text-left bg-rose-900/60 border-2 border-rose-500 text-rose-100 p-3 rounded-xl text-sm";
@@ -445,10 +474,9 @@
                 }
             });
 
-            // 若為英語關卡，作答後自動念出正確英文單字或例句強化記憶
             const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
             if (isEnglish) {
-                const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
+                const correctOpt = currentQuestion.options[Number(currentQuestion.answer_idx)] || "";
                 const engInCorrectOpt = extractEnglishForSpeech(correctOpt);
                 if (/[A-Za-z]/.test(engInCorrectOpt)) {
                     speakEnglishText(engInCorrectOpt, 0.9);
@@ -462,7 +490,7 @@
             if (isCorrect) {
                 if (!isAlreadyMastered) {
                     localProgress.masteredIds.push(currentQuestion.question_id);
-                    localProgress.wrongIds = localProgress.wrongIds.filter(id => id !== currentQuestion.question_id);
+                    localProgress.wrongIds = localProgress.wrongIds.filter(id => String(id) !== String(currentQuestion.question_id));
                     fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-emerald-950/90 border border-emerald-600 text-emerald-200";
                     fb.innerHTML = `🎉 答對新題目！獲得建材並解鎖：<strong>${unit.gear_icon} ${unit.gear_name}</strong><br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
                 } else {
@@ -470,15 +498,15 @@
                     fb.innerHTML = `✅ 複習正確！（此題已精熟，不重複發放建材）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
                 }
             } else {
-                if (!localProgress.wrongIds.includes(currentQuestion.question_id)) {
+                if (!isIdInList(localProgress.wrongIds, currentQuestion.question_id)) {
                     localProgress.wrongIds.push(currentQuestion.question_id);
                 }
                 fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-rose-950/90 border border-rose-600 text-rose-200";
                 fb.innerHTML = `❌ 答錯囉，已加入「錯題修補清單」！<br><span class="block mt-1 font-bold">💡 ${currentQuestion.explanation}</span>`;
             }
 
-            const unitQs = (appData.questions || []).filter(q => q.unit_id === unit.unit_id);
-            const masteredCount = unitQs.filter(q => localProgress.masteredIds.includes(q.question_id)).length;
+            const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
+            const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
             const remainingCount = unitQs.length - masteredCount;
             document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
 
@@ -498,7 +526,7 @@
         }
 
         function toggleEquip(unitId) {
-            const idx = localProgress.equippedUnitIds.indexOf(unitId);
+            const idx = localProgress.equippedUnitIds.findIndex(id => String(id) === String(unitId));
             if (idx > -1) localProgress.equippedUnitIds.splice(idx, 1);
             else localProgress.equippedUnitIds.push(unitId);
             localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
@@ -520,12 +548,25 @@
                 initApp();
             });
 
-            // 綁定英語語音朗讀按鈕（正常語速 & 慢速）
             document.getElementById("btn-speak-normal").addEventListener("click", () => {
-                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.95);
+                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.92);
             });
             document.getElementById("btn-speak-slow").addEventListener("click", () => {
-                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.65);
+                if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.62);
+            });
+
+            document.getElementById("btn-reset-unit").addEventListener("click", () => {
+                if (!activeUnit) return;
+                if (!confirm(`確定要清空「${activeUnit.building_name}」的作答紀錄並重新開始嗎？`)) return;
+                const unitQIds = (appData.questions || [])
+                    .filter(q => String(q.unit_id) === String(activeUnit.unit_id))
+                    .map(q => String(q.question_id));
+                localProgress.masteredIds = localProgress.masteredIds.filter(id => !unitQIds.includes(String(id)));
+                localProgress.wrongIds = localProgress.wrongIds.filter(id => !unitQIds.includes(String(id)));
+                localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+                syncProgressToCloud();
+                renderAll();
+                startUnitQuiz(activeUnit);
             });
 
             document.getElementById("btn-next-question").addEventListener("click", () => {
@@ -534,14 +575,14 @@
 
             document.getElementById("btn-open-report").addEventListener("click", () => {
                 document.getElementById("stat-mastered").innerText = `${localProgress.masteredIds.length} 題`;
-                const weakQs = (appData.questions || []).filter(q => localProgress.wrongIds.includes(q.question_id));
+                const weakQs = (appData.questions || []).filter(q => isIdInList(localProgress.wrongIds, q.question_id));
                 const list = document.getElementById("weakness-list");
                 list.innerHTML = weakQs.length === 0
                     ? "<li>目前觀念全數精通，沒有待修補弱點！</li>"
                     : weakQs.map(q => `<li>${q.explanation}</li>`).join("");
 
                 if (weakQs.length > 0) {
-                    const weakUnit = (appData.units || []).find(u => u.unit_id === weakQs[0].unit_id);
+                    const weakUnit = (appData.units || []).find(u => String(u.unit_id) === String(weakQs[0].unit_id));
                     document.getElementById("stat-weak-unit").innerText = weakUnit ? `${weakUnit.subject}－${weakUnit.title}` : "待加強";
                 } else {
                     document.getElementById("stat-weak-unit").innerText = "無";
