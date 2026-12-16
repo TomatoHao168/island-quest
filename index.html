@@ -40,13 +40,16 @@
                 <p id="sync-status" class="text-xs text-sky-300/70">尚未設定雲端連線（目前為離線展示模式）</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <button id="btn-open-config" type="button" class="bg-sky-900/60 hover:bg-sky-800 text-sky-200 px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer border border-sky-700/50">
                 🔑 連線設定
             </button>
             <a href="admin.html" class="bg-sky-900/60 hover:bg-sky-800 text-sky-200 px-3 py-2 rounded-lg text-xs sm:text-sm border border-sky-700/50">
                 ⚙️ 家長建題
             </a>
+            <button id="btn-reset-all" type="button" class="bg-rose-950/80 hover:bg-rose-900 text-rose-200 px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer border border-rose-700/60" title="清空所有魚缸與破關紀錄，重新收集">
+                🔄 重置魚缸
+            </button>
             <button id="btn-open-report" type="button" class="bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white font-bold px-4 py-2 rounded-lg shadow text-xs sm:text-sm cursor-pointer">
                 🏆 戰績水族證
             </button>
@@ -232,12 +235,48 @@
     </div>
 
     <script>
+        // 內建海洋生物圖鑑庫：自動將試算表原有的單元對應為不同魚種與科普介紹（無需改動試算表）
+        const OCEAN_SPECIES_CATALOG = [
+            { name: "小丑魚", emoji: "🐠", spotIcon: "🪸", desc: "喜歡躲在海葵觸手間共生，身上的鮮豔條紋能警告掠食者。" },
+            { name: "黃金海馬", emoji: "🐎", spotIcon: "🌿", desc: "尾巴能緊緊勾住海草抵抗海流，是由海馬爸爸負責育兒的特別魚類！" },
+            { name: "藍倒吊", emoji: "🐟", spotIcon: "🌊", desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類。" },
+            { name: "鬼蝠魟", emoji: "🪁", spotIcon: "⚓", desc: "展開胸鰭像在海底飛翔的溫柔巨人，專門濾食海洋中的浮游生物。" },
+            { name: "綠蠵龜", emoji: "🐢", spotIcon: "🏝️", desc: "洄游千里的海洋旅行家，長大後會回到自己出生的沙灘產卵。" },
+            { name: "瓶鼻海豚", emoji: "🐬", spotIcon: "⛵", desc: "聰明又愛社交的海洋哺乳類，會利用回聲定位尋找魚群夥伴。" },
+            { name: "虎鯨", emoji: "🐋", spotIcon: "🧊", desc: "海洋中的頂級掠食者，擁有黑白分明的身軀與高度合作的家族社群。" },
+            { name: "大白鯊", emoji: "🦈", spotIcon: "🪨", desc: "嗅覺極度敏銳的海洋巡邏員，負責維持海洋生態系的平衡。" },
+            { name: "刺河豚", emoji: "🐡", spotIcon: "🐚", desc: "遇到危險時會吸入大量海水或空氣，讓身體膨脹成帶刺的圓球防禦！" },
+            { name: "太平洋章魚", emoji: "🐙", spotIcon: "🏺", desc: "擁有三顆心臟與超強偽裝變色能力，是無脊椎動物中的智多星。" },
+            { name: "海月水母", emoji: "🪼", spotIcon: "🫧", desc: "身體超過95%都是水分，像透明降落傘般隨著洋流優雅漂浮。" },
+            { name: "帝王蟹", emoji: "🦀", spotIcon: "🌋", desc: "棲息在寒冷深海的甲殼類巨人，靠著長腳在海底緩慢覓食。" },
+            { name: "龍蝦將軍", emoji: "🦞", spotIcon: "🧭", desc: "白天躲在岩縫中休息，夜晚才會出來活動，觸角能感應水流變化。" },
+            { name: "大王烏賊", emoji: "🦑", spotIcon: "🌑", desc: "生活在深海的神秘生物，擁有動物界中數一數二巨大的眼睛。" },
+            { name: "海豹寶寶", emoji: "🦭", spotIcon: "❄️", desc: "在水中是敏捷的游泳高手，累了就爬上礁石或浮冰曬太陽。" },
+            { name: "珍珠貝", emoji: "🦪", spotIcon: "💎", desc: "當沙粒跑進殼內時，會分泌珍珠質層層包覆，孕育出閃亮珍珠。" }
+        ];
+
+        function getFishForUnit(unit, fallbackIndex = 0) {
+            // 若試算表本身已自訂 fish_name / fish_emoji 則優先使用，否則依 unit_id 自動對應圖鑑魚種
+            const uidNum = parseInt(String(unit.unit_id).replace(/\D/g, ""), 10);
+            const catalogIdx = !isNaN(uidNum) && uidNum > 0
+                ? (uidNum - 1) % OCEAN_SPECIES_CATALOG.length
+                : fallbackIndex % OCEAN_SPECIES_CATALOG.length;
+            const species = OCEAN_SPECIES_CATALOG[catalogIdx];
+
+            return {
+                name: unit.fish_name || species.name,
+                emoji: unit.fish_emoji || species.emoji,
+                spotIcon: unit.spot_icon || species.spotIcon,
+                desc: unit.fish_desc || species.desc
+            };
+        }
+
         const DEMO_DATA = {
             units: [
-                { unit_id: 1, grade: "五上", subject: "社會", title: "八仙洞營地", building_name: "澎湖玄武岩海域", building_icon: "🪨", gear_name: "小丑魚", gear_icon: "🤡", fish_emoji: "🐠", fish_desc: "喜歡躲在海葵觸手間共生，身上的鮮豔條紋能警告掠食者。" },
-                { unit_id: 2, grade: "五上", subject: "社會", title: "卑南石板聚落", building_name: "卑南珊瑚灣", building_icon: "🪸", gear_name: "黃金海馬", gear_icon: "🐴", fish_emoji: "🐎", fish_desc: "尾巴能緊緊勾住海草抵抗海流，是由海馬爸爸負責育兒的特別魚類！" },
-                { unit_id: 3, grade: "五上", subject: "自然", title: "海鹽結晶曬場", building_name: "黑潮結晶海流", building_icon: "🧂", gear_name: "藍倒吊", gear_icon: "🐟", fish_emoji: "🐟", fish_desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類。" },
-                { unit_id: 5, grade: "五上", subject: "英語", title: "基礎航海補給站", building_name: "大堡礁貿易港", building_icon: "⛵", gear_name: "鬼蝠魟", gear_icon: "🪽", fish_emoji: "🪁", fish_desc: "展開胸鰭像在海底飛翔的溫柔巨人，專門濾食海洋中的浮游生物。" }
+                { unit_id: 1, grade: "五上", subject: "社會", title: "八仙洞營地", building_name: "八仙洞營地", building_icon: "⛺", gear_name: "營火火把", gear_icon: "🔥" },
+                { unit_id: 2, grade: "五上", subject: "社會", title: "卑南石板聚落", building_name: "卑南聚落", building_icon: "🗿", gear_name: "人獸形玉耳飾", gear_icon: "📿" },
+                { unit_id: 3, grade: "五上", subject: "自然", title: "海鹽結晶曬場", building_name: "海鹽結晶場", building_icon: "🧂", gear_name: "實驗護目鏡", gear_icon: "🥽" },
+                { unit_id: 5, grade: "五上", subject: "英語", title: "基礎航海補給站", building_name: "單字貿易港", building_icon: "⛵", gear_name: "航海望遠鏡", gear_icon: "🔭" }
             ],
             questions: [
                 { question_id: 101, unit_id: 1, question_text: "考古學家在臺東八仙洞發現的史前遺跡，主要呈現了當時人類的哪一種生活技能？", options: ["A) 大規模農業定居", "B) 使用打製石器與火", "C) 煉鐵與海外貿易", "D) 製作精美陶罐"], answer_idx: 1, explanation: "八仙洞屬於舊石器時代，以「打製石器與火」為特徵。", is_boss: false },
@@ -364,24 +403,23 @@
         }
 
         // 點擊魚缸裡的魚或圖鑑卡片時，顯示該魚種名稱與科普小卡（觸控與滑鼠皆適用）
-        function selectFishInfo(unit, fishEl = null) {
+        function selectFishInfo(unit, fishObj, fishEl = null) {
             const card = document.getElementById("fish-info-card");
             if (!card) return;
 
-            document.getElementById("fish-card-icon").innerText = unit.fish_emoji || unit.gear_icon || "🐠";
-            document.getElementById("fish-card-name").innerText = unit.gear_name;
-            document.getElementById("fish-card-source").innerText = `${unit.subject}・${unit.building_name}`;
-            document.getElementById("fish-card-desc").innerText =
-                unit.fish_desc || `成功通過「${unit.building_name}」挑戰所解鎖的專屬海洋夥伴！`;
+            const spotName = unit.building_name || unit.title || "神秘海域";
+            document.getElementById("fish-card-icon").innerText = fishObj.emoji;
+            document.getElementById("fish-card-name").innerText = fishObj.name;
+            document.getElementById("fish-card-source").innerText = `${unit.subject}・${spotName}`;
+            document.getElementById("fish-card-desc").innerText = fishObj.desc;
 
             card.classList.remove("hidden");
 
-            // 若是直接點擊魚缸裡的魚，也在魚頭上彈出名牌與泡泡
             if (fishEl) {
                 if (activeBubbleLabel) activeBubbleLabel.remove();
                 const badge = document.createElement("div");
                 badge.className = "fish-tooltip-pop absolute -top-7 left-1/2 bg-slate-950/90 border border-cyan-400/70 text-[10px] text-cyan-200 font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-md pointer-events-none z-20";
-                badge.innerText = `🫧 ${unit.gear_name}`;
+                badge.innerText = `🫧 ${fishObj.name}`;
                 fishEl.appendChild(badge);
                 activeBubbleLabel = badge;
                 setTimeout(() => {
@@ -406,16 +444,18 @@
             tankFishes.innerHTML = "";
 
             let unlockedCount = 0;
-            let firstUnlockedUnit = null;
+            let firstUnlockedPair = null;
 
             filteredUnits.forEach((unit, idx) => {
+                const fish = getFishForUnit(unit, idx);
+                const spotName = unit.building_name || unit.title || `第 ${idx + 1} 水域`;
                 const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
                 const masteredInUnit = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id));
                 const isUnlocked = unitQs.length > 0 && masteredInUnit.length > 0;
                 const isAllMastered = unitQs.length > 0 && masteredInUnit.length === unitQs.length;
                 if (isUnlocked) {
                     unlockedCount++;
-                    if (!firstUnlockedUnit) firstUnlockedUnit = unit;
+                    if (!firstUnlockedPair) firstUnlockedPair = { unit, fish };
                 }
 
                 const hasUnfixedBoss = unitQs.some(q => (q.is_boss || isIdInList(localProgress.wrongIds, q.question_id)) && !isIdInList(localProgress.masteredIds, q.question_id));
@@ -428,9 +468,10 @@
                 plot.innerHTML = `
                     ${hasUnfixedBoss ? '<span class="absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">🔥錯題</span>' : 
                       isAllMastered ? '<span class="absolute -top-2 -right-2 bg-emerald-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">⭐全破</span>' : ''}
-                    <div class="text-3xl mb-1">${isUnlocked ? unit.building_icon : "🔒"}</div>
-                    <div class="text-xs font-bold ${isAllMastered ? "text-cyan-300" : isUnlocked ? "text-amber-300" : "text-slate-500"}">${unit.building_name}</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">${unit.subject}・已精熟 ${masteredInUnit.length}/${unitQs.length}</div>
+                    <div class="text-3xl mb-1">${isUnlocked ? fish.emoji : "🔒"}</div>
+                    <div class="text-xs font-bold ${isAllMastered ? "text-cyan-300" : isUnlocked ? "text-amber-300" : "text-slate-500"}">${spotName}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${unit.subject}・精熟 ${masteredInUnit.length}/${unitQs.length}</div>
+                    <div class="text-[10px] mt-1 ${isUnlocked ? "text-cyan-300" : "text-slate-500"}">${isUnlocked ? `已捕獲：${fish.name}` : `獎勵：${fish.name}`}</div>
                 `;
                 plot.addEventListener("click", () => startUnitQuiz(unit));
                 grid.appendChild(plot);
@@ -444,17 +485,17 @@
                     "bg-sky-900/40 hover:bg-sky-800/60 active:scale-95 border-sky-600 text-cyan-200 cursor-pointer"
                 }`;
                 gBtn.innerHTML = `
-                    <span class="text-base shrink-0">${isUnlocked ? (unit.fish_emoji || unit.gear_icon || "🐠") : "❔"}</span>
+                    <span class="text-base shrink-0">${isUnlocked ? fish.emoji : "❔"}</span>
                     <div class="truncate">
-                        <p class="font-bold text-[11px] truncate">${isUnlocked ? unit.gear_name : "未解鎖魚種"}</p>
-                        <p class="text-[9px] text-slate-400">${isUnlocked ? "點擊看介紹" : "答對關卡解鎖"}</p>
+                        <p class="font-bold text-[11px] truncate">${isUnlocked ? fish.name : "未解鎖魚種"}</p>
+                        <p class="text-[9px] text-slate-400">${isUnlocked ? "點擊看介紹" : `通過「${spotName}」解鎖`}</p>
                     </div>`;
                 if (isUnlocked) {
-                    gBtn.addEventListener("click", () => selectFishInfo(unit));
+                    gBtn.addEventListener("click", () => selectFishInfo(unit, fish));
                 }
                 gearGrid.appendChild(gBtn);
 
-                // 魚缸游動效果（加大觸控點擊範圍 p-1.5，點一下直接顯示魚名與科普卡）
+                // 魚缸游動效果
                 if (isUnlocked) {
                     const fishEl = document.createElement("div");
                     const topPos = 18 + (idx * 24) % 62;
@@ -462,10 +503,10 @@
                     fishEl.className = `absolute p-1.5 text-2xl sm:text-3xl cursor-pointer select-none active:scale-125 transition-transform ${speedClass}`;
                     fishEl.style.top = `${topPos}%`;
                     fishEl.style.left = `${14 + (idx * 19) % 58}%`;
-                    fishEl.innerHTML = `<span>${unit.fish_emoji || unit.gear_icon || "🐠"}</span>`;
+                    fishEl.innerHTML = `<span>${fish.emoji}</span>`;
                     fishEl.addEventListener("click", (e) => {
                         e.stopPropagation();
-                        selectFishInfo(unit, fishEl);
+                        selectFishInfo(unit, fish, fishEl);
                     });
                     tankFishes.appendChild(fishEl);
                 }
@@ -474,8 +515,8 @@
             if (unlockedCount > 0) {
                 emptyMsg.classList.add("hidden");
                 const infoCard = document.getElementById("fish-info-card");
-                if (infoCard && infoCard.classList.contains("hidden") && firstUnlockedUnit) {
-                    selectFishInfo(firstUnlockedUnit);
+                if (infoCard && infoCard.classList.contains("hidden") && firstUnlockedPair) {
+                    selectFishInfo(firstUnlockedPair.unit, firstUnlockedPair.fish);
                 }
             } else {
                 emptyMsg.classList.remove("hidden");
@@ -488,6 +529,7 @@
 
         function startUnitQuiz(unit) {
             activeUnit = unit;
+            const spotName = unit.building_name || unit.title || "水域關卡";
             const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
             if (unitQs.length === 0) return alert("此單元尚無題目！");
 
@@ -501,7 +543,7 @@
             const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
             const isAlreadyMastered = isIdInList(localProgress.masteredIds, currentQuestion.question_id);
 
-            document.getElementById("quiz-title").innerText = `水域挑戰：${unit.building_name}`;
+            document.getElementById("quiz-title").innerText = `水域挑戰：${spotName}`;
             document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
             document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
             document.getElementById("question-text").innerText = currentQuestion.question_text;
@@ -545,6 +587,7 @@
             const fb = document.getElementById("feedback-container");
             const nextActions = document.getElementById("quiz-next-actions");
             const nextBtn = document.getElementById("btn-next-question");
+            const fish = getFishForUnit(unit);
 
             const allOptBtns = document.querySelectorAll(".quiz-opt-btn");
             allOptBtns.forEach((btn, idx) => {
@@ -574,10 +617,10 @@
                     localProgress.masteredIds.push(currentQuestion.question_id);
                     localProgress.wrongIds = localProgress.wrongIds.filter(id => String(id) !== String(currentQuestion.question_id));
                     fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-emerald-950/90 border border-emerald-600 text-emerald-200";
-                    fb.innerHTML = `🎉 答對新題目！新魚種游進魚缸了：<strong>${unit.fish_emoji || unit.gear_icon || "🐠"} ${unit.gear_name}</strong><br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
+                    fb.innerHTML = `🎉 答對新題目！新魚種游進魚缸了：<strong>${fish.emoji} ${fish.name}</strong><br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
                 } else {
                     fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-slate-800/80 border border-slate-600 text-slate-200";
-                    fb.innerHTML = `✅ 複習正確！（此題已精熟，魚種先前已解鎖）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
+                    fb.innerHTML = `✅ 複習正確！（此題已精熟，<strong>${fish.emoji} ${fish.name}</strong> 先前已游入魚缸）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
                 }
             } else {
                 if (!isIdInList(localProgress.wrongIds, currentQuestion.question_id)) {
@@ -606,7 +649,7 @@
             syncProgressToCloud();
             renderAll();
             if (isCorrect) {
-                selectFishInfo(unit);
+                selectFishInfo(unit, fish);
             }
         }
 
@@ -631,9 +674,11 @@
                 if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.62);
             });
 
+            // 單一關卡重置按鈕
             document.getElementById("btn-reset-unit").addEventListener("click", () => {
                 if (!activeUnit) return;
-                if (!confirm(`確定要重置「${activeUnit.building_name}」並重新開始嗎？`)) return;
+                const spotName = activeUnit.building_name || activeUnit.title || "本關卡";
+                if (!confirm(`確定要清空「${spotName}」的作答紀錄並重新挑戰嗎？`)) return;
                 const unitQIds = (appData.questions || [])
                     .filter(q => String(q.unit_id) === String(activeUnit.unit_id))
                     .map(q => String(q.question_id));
@@ -643,6 +688,15 @@
                 syncProgressToCloud();
                 renderAll();
                 startUnitQuiz(activeUnit);
+            });
+
+            // 全部魚缸與進度重置按鈕（方便全破後重新遊玩收集）
+            document.getElementById("btn-reset-all").addEventListener("click", () => {
+                if (!confirm("確定要清空魚缸裡所有的魚種與全部答題紀錄，從零開始重新挑戰嗎？")) return;
+                localProgress = { masteredIds: [], wrongIds: [], equippedUnitIds: [] };
+                localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+                syncProgressToCloud();
+                renderAll();
             });
 
             document.getElementById("btn-next-question").addEventListener("click", () => {
@@ -666,7 +720,8 @@
 
                 if (weakQs.length > 0) {
                     const weakUnit = (appData.units || []).find(u => String(u.unit_id) === String(weakQs[0].unit_id));
-                    document.getElementById("stat-weak-unit").innerText = weakUnit ? `${weakUnit.subject}－${weakUnit.building_name}` : "待加強";
+                    const weakName = weakUnit ? (weakUnit.building_name || weakUnit.title) : "待加強";
+                    document.getElementById("stat-weak-unit").innerText = weakUnit ? `${weakUnit.subject}－${weakName}` : "待加強";
                 } else {
                     document.getElementById("stat-weak-unit").innerText = "無";
                 }
