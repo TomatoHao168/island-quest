@@ -251,26 +251,26 @@
 
   <script>
     const LOCAL_OCEAN_SPECIES = [
-      { name: "小丑魚", fishImg: "images/clownfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "小丑魚喜歡住在海葵觸手中，身上的黏液能保護牠不被刺傷，和海葵互相保護是好朋友！" },
-      { name: "黃金海馬", fishImg: "images/seahorse.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "海馬會用捲曲的尾巴緊緊勾住海草抵抗海流，而且是由海馬爸爸負責育兒的特別魚類！" },
-      { name: "藍倒吊", fishImg: "images/blue-tang.png", sceneImg: "images/manta.jpg", fallbackEmoji: "🐟", desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類，保持珊瑚健康。" },
-      { name: "鬼蝠魟", fishImg: "images/manta.jpg", sceneImg: "images/tank-bg.jpg", fallbackEmoji: "🦈", desc: "展開寬大的胸鰭像在海底飛翔的溫柔巨人，張大嘴巴濾食海洋中的浮游生物。" },
-      { name: "海月水母", fishImg: "images/tank-bg.jpg", sceneImg: "images/coral.jpg", fallbackEmoji: "🪼", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
-      { name: "綠蠵龜", fishImg: "images/sea_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "洄游千里的海洋旅行家，長大後會憑著地磁記憶回到自己出生的沙灘產卵。" },
-      { name: "瓶鼻海豚", fishImg: "images/dolphin.png", sceneImg: "images/manta.jpg", fallbackEmoji: "🐬", desc: "聰明又愛社交的海洋哺乳類，會發出聲波利用回聲定位尋找魚群夥伴。" },
-      { name: "斑點鷹魟", fishImg: "images/eagle_ray.png", sceneImg: "images/tank-bg.jpg", fallbackEmoji: "🐟", desc: "背部佈滿白色斑點，常在清澈的熱帶潟湖與珊瑚礁海域優雅滑行。" },
-      { name: "獅子魚", fishImg: "images/lionfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "展開如羽毛般的華麗魚鰭，在珊瑚礁岩縫間巡遊，具有鮮明警戒色。" },
-      { name: "刺河豚", fishImg: "images/pufferfish.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "遇到危險時會大口吸入海水，讓身體瞬間膨脹成帶刺的圓球來保護自己！" },
-      { name: "鯨鯊", fishImg: "images/whale_shark.png", sceneImg: "images/manta.jpg", fallbackEmoji: "🦈", desc: "世界上體型最大的魚類，性情溫馴，背上佈滿像星空一樣的白色斑點。" },
-      { name: "神仙魚", fishImg: "images/angelfish.png", sceneImg: "images/tank-bg.jpg", fallbackEmoji: "🐠", desc: "皇帝神仙魚擁有亮麗的藍黃條紋，是熱帶珊瑚礁裡最耀眼的魚類之一。" },
-      { name: "玳瑁海龜", fishImg: "images/hawksbill_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "擁有像老鷹般尖銳的嘴喙，專門在珊瑚礁縫隙中尋找海綿為食。" },
-      { name: "白鯨", fishImg: "images/beluga.png", sceneImg: "images/manta.jpg", fallbackEmoji: "🐋", desc: "全身雪白且能發出豐富多變的叫聲，被稱為「海中金絲雀」。" },
-      { name: "蝶魚", fishImg: "images/butterflyfish.png", sceneImg: "images/tank-bg.jpg", fallbackEmoji: "🐠", desc: "成雙成對在珊瑚礁穿梭，尾部常有像眼睛的黑點，用來迷惑掠食者。" },
-      { name: "港海豹", fishImg: "images/harbor_seal.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🦭", desc: "在海裡是敏捷的游泳高手，嘴邊的長鬍鬚能感應水中魚群游動的水波。" },
-      { name: "海獺", fishImg: "images/sea_otter.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🦦", desc: "會仰躺在海面上用石頭敲開貝殼，睡覺時還會用海藻把自己固定住！" },
-      { name: "國王企鵝", fishImg: "images/king_penguin.png", sceneImg: "images/manta.jpg", fallbackEmoji: "🐧", desc: "脖子兩側有鮮豔的橘黃色斑紋，潛入海中捕魚的速度非常驚人。" },
-      { name: "太平洋章魚", fishImg: "images/octopus.png", sceneImg: "images/tank-bg.jpg", fallbackEmoji: "🐙", desc: "擁有三顆心臟與超強偽裝變色能力，能瞬間融入周圍岩石的顏色。" },
-      { name: "虎鯨", fishImg: "images/orca.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐳", desc: "海洋中的頂級掠食者，擁有黑白分明的身軀與高度合作的家族社群。" }
+      { name: "小丑魚", size: "sm", fishImg: "images/clownfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "小丑魚喜歡住在海葵觸手中，身上的黏液能保護牠不被刺傷，和海葵互相保護是好朋友！" },
+      { name: "黃金海馬", size: "sm", fishImg: "images/seahorse.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "海馬會用捲曲的尾巴緊緊勾住海草抵抗海流，而且是由海馬爸爸負責育兒的特別魚類！" },
+      { name: "藍倒吊", size: "sm", fishImg: "images/blue-tang.png", sceneImg: "images/manta.png", fallbackEmoji: "🐟", desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類，保持珊瑚健康。" },
+      { name: "鬼蝠魟", size: "lg", fishImg: "images/manta.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🦈", desc: "展開寬大的胸鰭像在海底飛翔的溫柔巨人，張大嘴巴濾食海洋中的浮游生物。" },
+      { name: "海月水母", size: "sm", fishImg: "images/tank-bg.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🪼", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
+      { name: "綠蠵龜", size: "md", fishImg: "images/sea_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "洄游千里的海洋旅行家，長大後會憑著地磁記憶回到自己出生的沙灘產卵。" },
+      { name: "瓶鼻海豚", size: "md", fishImg: "images/dolphin.png", sceneImg: "images/manta.png", fallbackEmoji: "🐬", desc: "聰明又愛社交的海洋哺乳類，會發出聲波利用回聲定位尋找魚群夥伴。" },
+      { name: "斑點鷹魟", size: "md", fishImg: "images/eagle_ray.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐟", desc: "背部佈滿白色斑點，常在清澈的熱帶潟湖與珊瑚礁海域優雅滑行。" },
+      { name: "獅子魚", size: "sm", fishImg: "images/lionfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "展開如羽毛般的華麗魚鰭，在珊瑚礁岩縫間巡遊，具有鮮明警戒色。" },
+      { name: "刺河豚", size: "sm", fishImg: "images/pufferfish.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "遇到危險時會大口吸入海水，讓身體瞬間膨脹成帶刺的圓球來保護自己！" },
+      { name: "鯨鯊", size: "lg", fishImg: "images/whale_shark.png", sceneImg: "images/manta.png", fallbackEmoji: "🦈", desc: "世界上體型最大的魚類，性情溫馴，背上佈滿像星空一樣的白色斑點。" },
+      { name: "神仙魚", size: "sm", fishImg: "images/angelfish.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐠", desc: "皇帝神仙魚擁有亮麗的藍黃條紋，是熱帶珊瑚礁裡最耀眼的魚類之一。" },
+      { name: "玳瑁海龜", size: "md", fishImg: "images/hawksbill_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "擁有像老鷹般尖銳的嘴喙，專門在珊瑚礁縫隙中尋找海綿為食。" },
+      { name: "白鯨", size: "lg", fishImg: "images/beluga.png", sceneImg: "images/manta.png", fallbackEmoji: "🐋", desc: "全身雪白且能發出豐富多變的叫聲，被稱為「海中金絲雀」。" },
+      { name: "蝶魚", size: "sm", fishImg: "images/butterflyfish.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐠", desc: "成雙成對在珊瑚礁穿梭，尾部常有像眼睛的黑點，用來迷惑掠食者。" },
+      { name: "港海豹", size: "md", fishImg: "images/harbor_seal.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🦭", desc: "在海裡是敏捷的游泳高手，嘴邊的長鬍鬚能感應水中魚群游動的水波。" },
+      { name: "海獺", size: "md", fishImg: "images/sea_otter.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🦦", desc: "會仰躺在海面上用石頭敲開貝殼，睡覺時還會用海藻把自己固定住！" },
+      { name: "國王企鵝", size: "md", fishImg: "images/king_penguin.png", sceneImg: "images/manta.png", fallbackEmoji: "🐧", desc: "脖子兩側有鮮豔的橘黃色斑紋，潛入海中捕魚的速度非常驚人。" },
+      { name: "太平洋章魚", size: "md", fishImg: "images/octopus.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐙", desc: "擁有三顆心臟與超強偽裝變色能力，能瞬間融入周圍岩石的顏色。" },
+      { name: "虎鯨", size: "lg", fishImg: "images/orca.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐳", desc: "海洋中的頂級掠食者，擁有黑白分明的身軀與高度合作的家族社群。" }
     ];
 
     function getFishByDisplayIndex(unit, displayIndex) {
@@ -280,7 +280,8 @@
         fishImg: unit.fish_img || species.fishImg,
         sceneImg: unit.scene_img || species.sceneImg,
         fallbackEmoji: species.fallbackEmoji,
-        desc: unit.fish_desc || species.desc
+        desc: unit.fish_desc || species.desc,
+        size: unit.fish_size || species.size || "md"
       };
     }
 
@@ -568,10 +569,18 @@
           fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${speedClass}`;
           fishEl.style.top = `${topPos}%`;
           fishEl.style.left = `${10 + (idx * 18) % 66}%`;
-          // 修改 2：移除圓形水泡邊框與底色，改成透明無框 + 投影
+          // 修改 2：依體型區分大中小（lg / md / sm），移除圓形水泡邊框與底色，改成透明無框 + 投影
+          const sizeClass =
+            fish.size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24" :
+            fish.size === "sm" ? "w-10 h-10 sm:w-12 sm:h-12" :
+            "w-14 h-14 sm:w-16 sm:h-16";
+          const emojiSizeClass =
+            fish.size === "lg" ? "text-3xl" :
+            fish.size === "sm" ? "text-lg" :
+            "text-2xl";
           fishEl.innerHTML = `
-            <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center relative">
-              <span class="text-2xl">${fish.fallbackEmoji}</span>
+            <div class="${sizeClass} flex items-center justify-center relative">
+              <span class="${emojiSizeClass}">${fish.fallbackEmoji}</span>
               <img src="${fish.fishImg}" onerror="this.style.display='none'" alt="${fish.name}" class="absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
             </div>
           `;
