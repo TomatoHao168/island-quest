@@ -14,6 +14,28 @@
       98% { transform: translateX(-14px) translateY(0px) scaleX(-1); }
       100% { transform: translateX(-14px) translateY(0px) scaleX(1); }
     }
+    @keyframes walk {
+      0%   { transform: translateX(-12px) translateY(0px) scaleX(1); }
+      12%  { transform: translateX(-6px)  translateY(-3px) scaleX(1); }
+      24%  { transform: translateX(0px)   translateY(0px) scaleX(1); }
+      36%  { transform: translateX(8px)   translateY(-3px) scaleX(1); }
+      48%  { transform: translateX(16px)  translateY(0px) scaleX(1); }
+      50%  { transform: translateX(16px)  translateY(0px) scaleX(-1); }
+      62%  { transform: translateX(8px)   translateY(-3px) scaleX(-1); }
+      74%  { transform: translateX(0px)   translateY(0px) scaleX(-1); }
+      86%  { transform: translateX(-6px)  translateY(-3px) scaleX(-1); }
+      98%  { transform: translateX(-12px) translateY(0px) scaleX(-1); }
+      100% { transform: translateX(-12px) translateY(0px) scaleX(1); }
+    }
+    @keyframes fly {
+      0%   { transform: translateX(-22px) translateY(0px) scaleX(1); }
+      25%  { transform: translateX(0px)   translateY(-8px) scaleX(1); }
+      48%  { transform: translateX(24px)  translateY(-2px) scaleX(1); }
+      50%  { transform: translateX(24px)  translateY(-2px) scaleX(-1); }
+      75%  { transform: translateX(0px)   translateY(6px) scaleX(-1); }
+      98%  { transform: translateX(-22px) translateY(0px) scaleX(-1); }
+      100% { transform: translateX(-22px) translateY(0px) scaleX(1); }
+    }
     @keyframes float-bubble {
       0% { transform: translateY(100%) scale(0.8); opacity: 0; }
       50% { opacity: 0.75; }
@@ -25,6 +47,9 @@
     }
     .swim-anim { animation: swim 9s ease-in-out infinite; }
     .swim-anim-fast { animation: swim 6.5s ease-in-out infinite reverse; }
+    .walk-anim { animation: walk 10s ease-in-out infinite; }
+    .walk-anim-fast { animation: walk 7.5s ease-in-out infinite reverse; }
+    .fly-anim { animation: fly 7s ease-in-out infinite; }
     .bubble { animation: float-bubble 6s infinite ease-in; }
     .fish-tooltip-pop { animation: pop-up 0.2s ease-out forwards; }
     body { font-family: 'Segoe UI', "Microsoft JhengHei", sans-serif; }
@@ -103,7 +128,7 @@
           <img id="habitat-bg-img" src="images/coral.jpg" onerror="this.style.display='none'" alt="主題背景" class="absolute inset-0 w-full h-full object-cover opacity-85">
           <div class="absolute inset-0 bg-gradient-to-b from-cyan-900/20 via-sky-950/15 to-slate-950/60 pointer-events-none"></div>
 
-          <!-- 泡泡動畫 -->
+          <!-- 泡泡動畫（僅水族島顯示） -->
           <div class="absolute bottom-0 left-1/4 w-1.5 h-1.5 bg-white/50 rounded-full bubble" style="animation-delay: 0s;"></div>
           <div class="absolute bottom-0 left-1/2 w-2 h-2 bg-white/40 rounded-full bubble" style="animation-delay: 2.2s;"></div>
           <div class="absolute bottom-0 left-3/4 w-1.5 h-1.5 bg-white/50 rounded-full bubble" style="animation-delay: 4.1s;"></div>
@@ -280,21 +305,21 @@
     ];
 
     const LOCAL_DINO_SPECIES = [
-      { name: "暴龍", size: "lg", fishImg: "images_dino/t_rex.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "白堊紀晚期的頂級掠食者，擁有強壯的後腿與驚人的咬合力。" },
-      { name: "腕龍", size: "lg", fishImg: "images_dino/brachiosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "長長的脖子讓牠能輕鬆吃到高大樹梢的葉子，是溫馴的巨型植食恐龍。" },
-      { name: "棘龍", size: "lg", fishImg: "images_dino/spinosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "背上有巨大的帆狀結構，喜歡在水邊生活並擅長捕魚。" },
-      { name: "三角龍", size: "md", fishImg: "images_dino/triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭上長著三隻角和巨大的骨質頭盾，用來保護自己免受天敵攻擊。" },
-      { name: "劍龍", size: "md", fishImg: "images_dino/stegosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "背上排列著兩排骨板，尾巴末端還有四根尖刺可以防禦。" },
-      { name: "副櫛龍", size: "md", fishImg: "images_dino/parasaurolophus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂長著向後彎曲的空心頭冠，能發出響亮的聲音與同伴溝通。" },
-      { name: "甲龍", size: "md", fishImg: "images_dino/ankylosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "全身覆蓋堅硬的裝甲，尾巴末端還有一顆像鐵鎚一樣的骨錘。" },
-      { name: "腫頭龍", size: "md", fishImg: "images_dino/pachycephalosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂有非常厚實的圓頂骨頭，看起來像戴著一頂安全帽。" },
-      { name: "禽龍", size: "md", fishImg: "images_dino/iguanodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "拇指長著尖銳的骨爪，能用後腿站立或四足行走。" },
-      { name: "翼手龍", size: "md", fishImg: "images_dino/pteranodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦅", desc: "展翅翱翔在史前天空的飛行爬蟲類，擅長在海面俯衝捕魚。" },
-      { name: "迅猛龍", size: "sm", fishImg: "images_dino/velociraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "體型靈巧且奔跑速度極快，後腳有著鐮刀狀的利爪。" },
-      { name: "美頜龍", size: "sm", fishImg: "images_dino/compsognathus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦎", desc: "體型非常嬌小，跟一隻公雞差不多大，行動非常敏捷。" },
-      { name: "竊蛋龍", size: "sm", fishImg: "images_dino/oviraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦤", desc: "其實是愛護蛋的好爸媽！會用覆蓋羽毛的前肢保護自己的巢。" },
-      { name: "鸚鵡嘴龍", size: "sm", fishImg: "images_dino/psittacosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "有著像鸚鵡一樣的喙狀嘴巴，非常適合啃咬堅硬的植物。" },
-      { name: "小原角龍", size: "sm", fishImg: "images_dino/baby_triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "角龍家族的小可愛，頭上剛長出迷你小角與小頭盾。" }
+      { name: "暴龍", size: "lg", zone: "land", fishImg: "images_dino/t_rex.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "白堊紀晚期的頂級掠食者，擁有強壯的後腿與驚人的咬合力。" },
+      { name: "腕龍", size: "lg", zone: "land", fishImg: "images_dino/brachiosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "長長的脖子讓牠能輕鬆吃到高大樹梢的葉子，是溫馴的巨型植食恐龍。" },
+      { name: "棘龍", size: "lg", zone: "land", fishImg: "images_dino/spinosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "背上有巨大的帆狀結構，喜歡在水邊生活並擅長捕魚。" },
+      { name: "三角龍", size: "md", zone: "land", fishImg: "images_dino/triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭上長著三隻角和巨大的骨質頭盾，用來保護自己免受天敵攻擊。" },
+      { name: "劍龍", size: "md", zone: "land", fishImg: "images_dino/stegosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "背上排列著兩排骨板，尾巴末端還有四根尖刺可以防禦。" },
+      { name: "副櫛龍", size: "md", zone: "land", fishImg: "images_dino/parasaurolophus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂長著向後彎曲的空心頭冠，能發出響亮的聲音與同伴溝通。" },
+      { name: "甲龍", size: "md", zone: "land", fishImg: "images_dino/ankylosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "全身覆蓋堅硬的裝甲，尾巴末端還有一顆像鐵鎚一樣的骨錘。" },
+      { name: "腫頭龍", size: "md", zone: "land", fishImg: "images_dino/pachycephalosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂有非常厚實的圓頂骨頭，看起來像戴著一頂安全帽。" },
+      { name: "禽龍", size: "md", zone: "land", fishImg: "images_dino/iguanodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "拇指長著尖銳的骨爪，能用後腿站立或四足行走。" },
+      { name: "翼手龍", size: "md", zone: "air",  fishImg: "images_dino/pteranodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦅", desc: "展翅翱翔在史前天空的飛行爬蟲類，擅長在海面俯衝捕魚。" },
+      { name: "迅猛龍", size: "sm", zone: "land", fishImg: "images_dino/velociraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "體型靈巧且奔跑速度極快，後腳有著鐮刀狀的利爪。" },
+      { name: "美頜龍", size: "sm", zone: "land", fishImg: "images_dino/compsognathus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦎", desc: "體型非常嬌小，跟一隻公雞差不多大，行動非常敏捷。" },
+      { name: "竊蛋龍", size: "sm", zone: "land", fishImg: "images_dino/oviraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦤", desc: "其實是愛護蛋的好爸媽！會用覆蓋羽毛的前肢保護自己的巢。" },
+      { name: "鸚鵡嘴龍", size: "sm", zone: "land", fishImg: "images_dino/psittacosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "有著像鸚鵡一樣的喙狀嘴巴，非常適合啃咬堅硬的植物。" },
+      { name: "小原角龍", size: "sm", zone: "land", fishImg: "images_dino/baby_triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "角龍家族的小可愛，頭上剛長出迷你小角與小頭盾。" }
     ];
 
     let currentTheme = localStorage.getItem("island_site_theme") || "aquarium";
@@ -308,7 +333,8 @@
         sceneImg: unit.scene_img || species.sceneImg,
         fallbackEmoji: species.fallbackEmoji,
         desc: unit.fish_desc || species.desc,
-        size: unit.fish_size || species.size || "md"
+        size: unit.fish_size || species.size || "md",
+        zone: species.zone || "land"
       };
     }
 
@@ -343,6 +369,11 @@
           ? "🦕 園區裡還沒有恐龍...<br>快完成關卡全部題目，把恐龍帶回家！"
           : "🐠 魚缸裡還沒有魚兒...<br>快完成關卡全部題目，把海洋生物帶回家！";
       }
+
+      // 恐龍島隱藏水底泡泡
+      document.querySelectorAll(".bubble").forEach(b => {
+        b.style.display = isDino ? "none" : "block";
+      });
 
       const switcher = document.getElementById("theme-switcher");
       if (switcher) switcher.value = currentTheme;
@@ -593,11 +624,31 @@
 
         if (isUnlocked) {
           const fishEl = document.createElement("div");
-          const topPos = 14 + (idx * 22) % 62;
-          const speedClass = idx % 2 === 0 ? "swim-anim" : "swim-anim-fast";
-          fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${speedClass}`;
-          fishEl.style.top = `${topPos}%`;
-          fishEl.style.left = `${10 + (idx * 18) % 66}%`;
+
+          if (currentTheme === "dino") {
+            if (fish.zone === "air") {
+              // 飛行類（翼手龍）：留在上方天空區域飛翔
+              fishEl.className = "absolute cursor-pointer select-none active:scale-125 transition-transform fly-anim";
+              fishEl.style.top = `${4 + (idx * 7) % 16}%`;
+              fishEl.style.left = `${22 + (idx * 15) % 48}%`;
+              fishEl.style.zIndex = "5";
+            } else {
+              // 陸地恐龍：全部固定在下半部草地行走，越靠前方（bottom 越小）圖層越前面
+              const bottomPos = 2 + (idx * 5) % 16;
+              const walkClass = idx % 2 === 0 ? "walk-anim" : "walk-anim-fast";
+              fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${walkClass}`;
+              fishEl.style.bottom = `${bottomPos}%`;
+              fishEl.style.left = `${6 + (idx * 13) % 72}%`;
+              fishEl.style.zIndex = String(30 - Math.round(bottomPos));
+            }
+          } else {
+            const topPos = 14 + (idx * 22) % 62;
+            const speedClass = idx % 2 === 0 ? "swim-anim" : "swim-anim-fast";
+            fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${speedClass}`;
+            fishEl.style.top = `${topPos}%`;
+            fishEl.style.left = `${10 + (idx * 18) % 66}%`;
+          }
+
           const sizeClass = fish.size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24" : fish.size === "xs" ? "w-7 h-7 sm:w-9 sm:h-9" : fish.size === "sm" ? "w-10 h-10 sm:w-12 sm:h-12" : "w-14 h-14 sm:w-16 sm:h-16";
           const emojiSizeClass = fish.size === "lg" ? "text-3xl" : fish.size === "xs" ? "text-sm" : fish.size === "sm" ? "text-lg" : "text-2xl";
           fishEl.innerHTML = `<div class="${sizeClass} flex items-center justify-center relative"><span class="${emojiSizeClass}">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" alt="${fish.name}" class="absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]"></div>`;
