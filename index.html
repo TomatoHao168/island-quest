@@ -35,26 +35,32 @@
   <!-- 頂部導覽列 -->
   <header class="w-full max-w-6xl flex flex-wrap items-center justify-between bg-sky-950/70 backdrop-blur-md border border-sky-700/60 rounded-2xl p-3.5 mb-4 shadow-xl gap-3">
     <div class="flex items-center gap-3">
-      <img src="images/clownfish.png" onerror="this.style.display='none'" alt="小丑魚" class="w-11 h-11 rounded-xl object-contain border-2 border-cyan-400/80 shadow-md bg-sky-900/50">
+      <img id="site-logo" src="images/clownfish.png" onerror="this.style.display='none'" alt="主題圖示" class="w-11 h-11 rounded-xl object-contain border-2 border-cyan-400/80 shadow-md bg-sky-900/50">
       <div>
-        <h1 class="text-lg sm:text-2xl font-bold bg-gradient-to-r from-white via-cyan-200 to-sky-300 bg-clip-text text-transparent flex items-center gap-2">
-          時空水族島 <span class="text-xs sm:text-sm font-normal text-cyan-300">✦ 破關解鎖真實海洋魚缸</span>
+        <h1 id="site-title-wrap" class="text-lg sm:text-2xl font-bold bg-gradient-to-r from-white via-cyan-200 to-sky-300 bg-clip-text text-transparent flex items-center gap-2">
+          <span id="site-title-text">時空水族島</span>
+          <span id="site-subtitle-text" class="text-xs sm:text-sm font-normal text-cyan-300">✦ 破關解鎖真實海洋魚缸</span>
         </h1>
         <p id="sync-status" class="text-xs text-sky-300/75">尚未設定雲端連線（目前為離線展示模式）</p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      <!-- 主題風格切換下拉選單 -->
+      <select id="theme-switcher" aria-label="切換網站主題風格" class="bg-sky-950/90 hover:bg-sky-900 text-cyan-200 border border-cyan-500/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold cursor-pointer focus:outline-none transition">
+        <option value="aquarium">🐠 時空水族島</option>
+        <option value="dino">🦕 時空恐龍島</option>
+      </select>
       <button id="btn-open-config" type="button" class="bg-sky-950/80 hover:bg-sky-900 text-sky-100 px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer border border-sky-700/60 transition">
         🔑 連線設定
       </button>
       <a href="admin.html" class="bg-sky-950/80 hover:bg-sky-900 text-sky-100 px-3 py-2 rounded-xl text-xs sm:text-sm border border-sky-700/60 transition">
         ⚙️ 家長建題
       </a>
-      <button id="btn-reset-all" type="button" class="bg-rose-950/70 hover:bg-rose-900 text-rose-200 px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer border border-rose-700/60 transition" title="清空所有魚缸與破關紀錄，重新收集">
-        🔄 重置魚缸
+      <button id="btn-reset-all" type="button" class="bg-rose-950/70 hover:bg-rose-900 text-rose-200 px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer border border-rose-700/60 transition" title="清空所有展示區與破關紀錄，重新收集">
+        🔄 重置進度
       </button>
       <button id="btn-open-report" type="button" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-4 py-2 rounded-xl shadow-lg text-xs sm:text-sm cursor-pointer transition">
-        🏆 戰績水族證
+        🏆 戰績證書
       </button>
     </div>
   </header>
@@ -70,7 +76,7 @@
       </select>
     </div>
     <div class="flex flex-wrap gap-1.5" id="subject-tabs">
-      <button type="button" class="sub-tab bg-cyan-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer shadow" data-sub="ALL">🌊 全部水域</button>
+      <button type="button" class="sub-tab bg-cyan-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer shadow" data-sub="ALL">🌊 全部關卡</button>
       <button type="button" class="sub-tab bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs cursor-pointer" data-sub="國語">📖 國語閣</button>
       <button type="button" class="sub-tab bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs cursor-pointer" data-sub="數學">📐 數學塔</button>
       <button type="button" class="sub-tab bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs cursor-pointer" data-sub="社會">🏛️ 社會島</button>
@@ -81,47 +87,47 @@
 
   <!-- 主遊戲區 -->
   <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-    
-    <!-- 動態水族箱與已解鎖圖鑑區 -->
+
+    <!-- 動態展示區與已解鎖圖鑑區 -->
     <section class="order-1 lg:order-2 lg:col-span-5 bg-slate-900/85 border border-sky-800/70 rounded-2xl p-4 flex flex-col justify-between shadow-2xl">
       <div>
         <div class="flex items-center justify-between mb-2.5 border-b border-sky-800/60 pb-2">
-          <h2 class="text-base font-bold text-cyan-300 flex items-center gap-1.5">
+          <h2 id="habitat-title" class="text-base font-bold text-cyan-300 flex items-center gap-1.5">
             🌊 我的海底水族魚缸
           </h2>
-          <span class="text-[11px] bg-sky-950 border border-sky-700/70 text-cyan-200 px-2.5 py-0.5 rounded-full">• 點擊魚兒看百科</span>
+          <span id="habitat-hint" class="text-[11px] bg-sky-950 border border-sky-700/70 text-cyan-200 px-2.5 py-0.5 rounded-full">• 點擊生物看百科</span>
         </div>
 
-        <!-- 魚缸背景視窗 -->
+        <!-- 背景視窗 -->
         <div id="aquarium-tank" class="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden border-2 border-cyan-500/50 shadow-inner flex items-center justify-center mb-3 bg-gradient-to-b from-cyan-900 via-sky-950 to-slate-950">
-          <img src="images/coral.jpg" onerror="this.style.display='none'" alt="海底珊瑚礁魚缸背景" class="absolute inset-0 w-full h-full object-cover opacity-85">
+          <img id="habitat-bg-img" src="images/coral.jpg" onerror="this.style.display='none'" alt="主題背景" class="absolute inset-0 w-full h-full object-cover opacity-85">
           <div class="absolute inset-0 bg-gradient-to-b from-cyan-900/20 via-sky-950/15 to-slate-950/60 pointer-events-none"></div>
-          
+
           <!-- 泡泡動畫 -->
           <div class="absolute bottom-0 left-1/4 w-1.5 h-1.5 bg-white/50 rounded-full bubble" style="animation-delay: 0s;"></div>
           <div class="absolute bottom-0 left-1/2 w-2 h-2 bg-white/40 rounded-full bubble" style="animation-delay: 2.2s;"></div>
           <div class="absolute bottom-0 left-3/4 w-1.5 h-1.5 bg-white/50 rounded-full bubble" style="animation-delay: 4.1s;"></div>
 
-          <!-- 提示空魚缸文字 -->
+          <!-- 提示空展示區文字 -->
           <div id="aquarium-empty-msg" class="relative z-10 text-center text-xs text-white bg-slate-950/75 backdrop-blur-sm border border-sky-700/60 rounded-xl px-4 py-3 mx-4">
-            🐠 魚缸裡還沒有魚兒...<br>快完成關卡全部題目，把海洋生物帶回家！
+            🐠 裡面還沒有生物...<br>快完成關卡全部題目，把夥伴帶回家！
           </div>
 
-          <!-- 動態游動的魚群容器 -->
+          <!-- 動態生物容器 -->
           <div id="aquarium-fishes" class="absolute inset-0 pointer-events-auto"></div>
         </div>
 
-        <!-- 點擊魚種後的科普小卡 -->
+        <!-- 點擊生物後的科普小卡 -->
         <div id="fish-info-card" class="hidden mb-3 bg-sky-950/90 border border-cyan-500/60 rounded-xl p-2.5 text-xs flex items-center gap-3 shadow-lg">
           <div class="w-16 h-16 rounded-xl overflow-hidden border border-cyan-400/70 shrink-0 shadow bg-sky-900/60 flex items-center justify-center relative">
-            <img id="fish-card-img" src="" onerror="this.style.display='none'" alt="魚種照片" class="w-full h-full object-contain p-0.5">
+            <img id="fish-card-img" src="" onerror="this.style.display='none'" alt="生物照片" class="w-full h-full object-contain p-0.5">
             <span id="fish-card-fallback" class="text-2xl hidden">🐠</span>
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5 truncate">
-                <span id="fish-card-name" class="font-bold text-amber-300 text-sm truncate">魚種名稱</span>
-                <span class="text-[10px] bg-cyan-900/90 text-cyan-200 px-1.5 py-0.5 rounded">海洋魚種</span>
+                <span id="fish-card-name" class="font-bold text-amber-300 text-sm truncate">生物名稱</span>
+                <span id="fish-card-badge" class="text-[10px] bg-cyan-900/90 text-cyan-200 px-1.5 py-0.5 rounded">海洋生物</span>
               </div>
               <span id="fish-card-source" class="text-[10px] text-sky-300 shrink-0">來自關卡</span>
             </div>
@@ -129,34 +135,34 @@
           </div>
         </div>
 
-        <!-- 魚種收集圖鑑庫 -->
+        <!-- 圖鑑庫 -->
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold text-sky-300">📖 已解鎖魚種圖鑑庫</h3>
+          <h3 id="collection-title" class="text-xs font-bold text-sky-300">📖 已解鎖圖鑑庫</h3>
           <span id="collection-count-label" class="text-[11px] text-cyan-400 font-bold">0 / 0 已收集</span>
         </div>
         <div id="gear-grid" class="grid grid-cols-2 gap-2.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
-    <!-- 探險關卡水域卡片區 -->
+    <!-- 探險關卡卡片區 -->
     <section class="order-2 lg:order-1 lg:col-span-7 bg-slate-900/85 border border-sky-800/70 rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden shadow-2xl">
       <div>
         <!-- 頂部進度條 -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-slate-950/70 border border-sky-900/70 rounded-xl px-4 py-2.5">
           <span class="text-xs sm:text-sm text-cyan-200 font-bold">
-            海洋魚種解鎖進度：<span id="island-progress" class="text-amber-300 text-base ml-1">0 / 0</span> 種
+            <span id="progress-label-prefix">海洋生物解鎖進度：</span><span id="island-progress" class="text-amber-300 text-base ml-1">0 / 0</span> 種
           </span>
           <div class="flex-1 max-w-xs bg-slate-800 h-2.5 rounded-full overflow-hidden border border-sky-900">
             <div id="island-progress-bar" class="bg-gradient-to-r from-cyan-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
           </div>
         </div>
 
-        <!-- 海洋場景關卡網格 -->
+        <!-- 關卡網格 -->
         <div id="island-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
       </div>
 
-      <p class="text-center text-xs text-sky-300/80 mt-4 pt-3 border-t border-slate-800/80">
-        ℹ️ 必須完成該水域「全部題目」才能通關解鎖，解鎖後對應的海洋魚種才會游進右側水族魚缸！
+      <p id="footer-hint" class="text-center text-xs text-sky-300/80 mt-4 pt-3 border-t border-slate-800/80">
+        ℹ️ 必須完成該關卡「全部題目」才能通關解鎖，解鎖後對應的夥伴才會出現在右側展示區！
       </p>
     </section>
   </main>
@@ -168,7 +174,7 @@
       <div class="flex flex-wrap items-center gap-2 mb-1 pr-6">
         <h2 id="quiz-title" class="text-lg font-bold text-white">關卡挑戰</h2>
         <span id="boss-badge" class="hidden bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">🔥 考卷錯題 Boss</span>
-        <span id="practice-badge" class="hidden bg-slate-600 text-slate-200 text-[10px] px-2 py-0.5 rounded-full">已精熟（練習不重複發魚）</span>
+        <span id="practice-badge" class="hidden bg-slate-600 text-slate-200 text-[10px] px-2 py-0.5 rounded-full">已精熟（練習不重複解鎖）</span>
       </div>
       <div class="flex flex-wrap items-center justify-between text-xs text-amber-400 mb-3 border-b border-sky-800/60 pb-2 gap-2">
         <span id="quiz-subject"></span>
@@ -193,7 +199,7 @@
 
       <p id="question-text" class="text-sm sm:text-base text-slate-100 mb-4 leading-relaxed font-medium"></p>
       <div id="options-container" class="space-y-2.5"></div>
-      
+
       <!-- 作答回饋與下一題操作區 -->
       <div id="feedback-container" class="hidden mt-4 p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
       <div id="quiz-next-actions" class="hidden mt-4 flex flex-col sm:flex-row gap-2">
@@ -201,7 +207,7 @@
           ➡️ 挑戰下一題
         </button>
         <button type="button" data-close="quiz-modal" class="close-modal-btn bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm cursor-pointer transition">
-          返回水族島
+          返回主畫面
         </button>
       </div>
     </div>
@@ -231,31 +237,31 @@
   <div id="report-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div id="report-card" class="bg-slate-900 border border-sky-800 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center relative">
       <button type="button" data-close="report-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
-      <span class="text-3xl">🐠</span>
-      <input type="text" id="student-name" value="小小水族探險家" class="bg-slate-950 border border-sky-800 rounded-lg px-3 py-1 text-center w-48 text-sm text-amber-400 font-bold mt-2 block mx-auto">
-      <h3 class="text-lg font-bold text-white my-3">水族探險戰績與學習診斷</h3>
+      <span id="report-emoji" class="text-3xl">🐠</span>
+      <input type="text" id="student-name" value="小小探險家" class="bg-slate-950 border border-sky-800 rounded-lg px-3 py-1 text-center w-48 text-sm text-amber-400 font-bold mt-2 block mx-auto">
+      <h3 class="text-lg font-bold text-white my-3">探險戰績與學習診斷</h3>
       <div class="bg-sky-950/60 border border-sky-800/60 rounded-xl p-4 mb-4 text-left space-y-2 text-xs">
-        <div class="flex justify-between"><span class="text-sky-300">已解鎖魚種：</span><span id="stat-fish-count" class="text-cyan-400 font-bold">0 種</span></div>
+        <div class="flex justify-between"><span class="text-sky-300">已解鎖生物：</span><span id="stat-fish-count" class="text-cyan-400 font-bold">0 種</span></div>
         <div class="flex justify-between"><span class="text-sky-300">已精通題數：</span><span id="stat-mastered" class="text-emerald-400 font-bold">0 題</span></div>
-        <div class="flex justify-between"><span class="text-sky-300">最需加強水域：</span><span id="stat-weak-unit" class="text-rose-400 font-bold">無</span></div>
+        <div class="flex justify-between"><span class="text-sky-300">最需加強關卡：</span><span id="stat-weak-unit" class="text-rose-400 font-bold">無</span></div>
         <div class="pt-2 border-t border-sky-900/60">
           <p class="text-[11px] text-sky-300 mb-1">🎯 尚未修補的弱點筆記：</p>
           <ul id="weakness-list" class="text-[11px] text-rose-300 space-y-1 pl-4 list-disc"></ul>
         </div>
       </div>
       <button id="btn-capture-report" type="button" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">
-        🖼️ 下載水族戰績圖 (PNG)
+        🖼️ 下載戰績圖 (PNG)
       </button>
     </div>
   </div>
 
   <script>
     const LOCAL_OCEAN_SPECIES = [
-      { name: "小丑魚", size: "sm", fishImg: "images/clownfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "小丑魚喜歡住在海葵觸手中，身上的黏液能保護牠不被刺傷，和海葵互相保護是好朋友！" },
+      { name: "小丑魚", size: "xs", fishImg: "images/clownfish.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐠", desc: "小丑魚喜歡住在海葵觸手中，身上的黏液能保護牠不被刺傷，和海葵互相保護是好朋友！" },
       { name: "黃金海馬", size: "sm", fishImg: "images/seahorse.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "海馬會用捲曲的尾巴緊緊勾住海草抵抗海流，而且是由海馬爸爸負責育兒的特別魚類！" },
       { name: "藍倒吊", size: "sm", fishImg: "images/blue-tang.png", sceneImg: "images/manta.png", fallbackEmoji: "🐟", desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類，保持珊瑚健康。" },
       { name: "鬼蝠魟", size: "lg", fishImg: "images/manta.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🦈", desc: "展開寬大的胸鰭像在海底飛翔的溫柔巨人，張大嘴巴濾食海洋中的浮游生物。" },
-      { name: "海月水母", size: "sm", fishImg: "images/tank-bg.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🪼", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
+      { name: "海月水母", size: "xs", fishImg: "images/tank-bg.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🪼", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
       { name: "綠蠵龜", size: "md", fishImg: "images/sea_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "洄游千里的海洋旅行家，長大後會憑著地磁記憶回到自己出生的沙灘產卵。" },
       { name: "瓶鼻海豚", size: "md", fishImg: "images/dolphin.png", sceneImg: "images/manta.png", fallbackEmoji: "🐬", desc: "聰明又愛社交的海洋哺乳類，會發出聲波利用回聲定位尋找魚群夥伴。" },
       { name: "斑點鷹魟", size: "md", fishImg: "images/eagle_ray.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐟", desc: "背部佈滿白色斑點，常在清澈的熱帶潟湖與珊瑚礁海域優雅滑行。" },
@@ -273,8 +279,29 @@
       { name: "虎鯨", size: "lg", fishImg: "images/orca.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐳", desc: "海洋中的頂級掠食者，擁有黑白分明的身軀與高度合作的家族社群。" }
     ];
 
+    const LOCAL_DINO_SPECIES = [
+      { name: "暴龍", size: "lg", fishImg: "images_dino/t_rex.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "白堊紀晚期的頂級掠食者，擁有強壯的後腿與驚人的咬合力。" },
+      { name: "腕龍", size: "lg", fishImg: "images_dino/brachiosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "長長的脖子讓牠能輕鬆吃到高大樹梢的葉子，是溫馴的巨型植食恐龍。" },
+      { name: "棘龍", size: "lg", fishImg: "images_dino/spinosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "背上有巨大的帆狀結構，喜歡在水邊生活並擅長捕魚。" },
+      { name: "三角龍", size: "md", fishImg: "images_dino/triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭上長著三隻角和巨大的骨質頭盾，用來保護自己免受天敵攻擊。" },
+      { name: "劍龍", size: "md", fishImg: "images_dino/stegosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "背上排列著兩排骨板，尾巴末端還有四根尖刺可以防禦。" },
+      { name: "副櫛龍", size: "md", fishImg: "images_dino/parasaurolophus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂長著向後彎曲的空心頭冠，能發出響亮的聲音與同伴溝通。" },
+      { name: "甲龍", size: "md", fishImg: "images_dino/ankylosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "全身覆蓋堅硬的裝甲，尾巴末端還有一顆像鐵鎚一樣的骨錘。" },
+      { name: "腫頭龍", size: "md", fishImg: "images_dino/pachycephalosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂有非常厚實的圓頂骨頭，看起來像戴著一頂安全帽。" },
+      { name: "禽龍", size: "md", fishImg: "images_dino/iguanodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "拇指長著尖銳的骨爪，能用後腿站立或四足行走。" },
+      { name: "翼手龍", size: "md", fishImg: "images_dino/pteranodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦅", desc: "展翅翱翔在史前天空的飛行爬蟲類，擅長在海面俯衝捕魚。" },
+      { name: "迅猛龍", size: "sm", fishImg: "images_dino/velociraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "體型靈巧且奔跑速度極快，後腳有著鐮刀狀的利爪。" },
+      { name: "美頜龍", size: "sm", fishImg: "images_dino/compsognathus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦎", desc: "體型非常嬌小，跟一隻公雞差不多大，行動非常敏捷。" },
+      { name: "竊蛋龍", size: "sm", fishImg: "images_dino/oviraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦤", desc: "其實是愛護蛋的好爸媽！會用覆蓋羽毛的前肢保護自己的巢。" },
+      { name: "鸚鵡嘴龍", size: "sm", fishImg: "images_dino/psittacosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "有著像鸚鵡一樣的喙狀嘴巴，非常適合啃咬堅硬的植物。" },
+      { name: "小原角龍", size: "sm", fishImg: "images_dino/baby_triceratops.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "角龍家族的小可愛，頭上剛長出迷你小角與小頭盾。" }
+    ];
+
+    let currentTheme = localStorage.getItem("island_site_theme") || "aquarium";
+
     function getFishByDisplayIndex(unit, displayIndex) {
-      const species = LOCAL_OCEAN_SPECIES[displayIndex % LOCAL_OCEAN_SPECIES.length];
+      const list = currentTheme === "dino" ? LOCAL_DINO_SPECIES : LOCAL_OCEAN_SPECIES;
+      const species = list[displayIndex % list.length];
       return {
         name: unit.fish_name || species.name,
         fishImg: unit.fish_img || species.fishImg,
@@ -283,6 +310,44 @@
         desc: unit.fish_desc || species.desc,
         size: unit.fish_size || species.size || "md"
       };
+    }
+
+    function applySiteTheme(themeKey) {
+      currentTheme = themeKey === "dino" ? "dino" : "aquarium";
+      localStorage.setItem("island_site_theme", currentTheme);
+      const isDino = currentTheme === "dino";
+
+      document.title = isDino ? "時空恐龍島｜史前圖鑑版" : "時空水族島｜真實海洋圖鑑版";
+      document.getElementById("site-title-text").innerText = isDino ? "時空恐龍島" : "時空水族島";
+      document.getElementById("site-subtitle-text").innerText = isDino ? "✦ 破關解鎖侏羅紀恐龍園區" : "✦ 破關解鎖真實海洋魚缸";
+      document.getElementById("habitat-title").innerText = isDino ? "🌿 我的侏羅紀恐龍園區" : "🌊 我的海底水族魚缸";
+      document.getElementById("fish-card-badge").innerText = isDino ? "史前恐龍" : "海洋魚種";
+      document.getElementById("progress-label-prefix").innerText = isDino ? "恐龍圖鑑解鎖進度：" : "海洋魚種解鎖進度：";
+      document.getElementById("report-emoji").innerText = isDino ? "🦕" : "🐠";
+
+      const logo = document.getElementById("site-logo");
+      if (logo) {
+        logo.src = isDino ? "images_dino/t_rex.png" : "images/clownfish.png";
+        logo.style.display = "block";
+      }
+
+      const bgImg = document.getElementById("habitat-bg-img");
+      if (bgImg) {
+        bgImg.src = isDino ? "images_dino/bg_dino_forest.jpg" : "images/coral.jpg";
+        bgImg.style.display = "block";
+      }
+
+      const emptyMsg = document.getElementById("aquarium-empty-msg");
+      if (emptyMsg) {
+        emptyMsg.innerHTML = isDino
+          ? "🦕 園區裡還沒有恐龍...<br>快完成關卡全部題目，把恐龍帶回家！"
+          : "🐠 魚缸裡還沒有魚兒...<br>快完成關卡全部題目，把海洋生物帶回家！";
+      }
+
+      const switcher = document.getElementById("theme-switcher");
+      if (switcher) switcher.value = currentTheme;
+
+      if (typeof renderAll === "function") renderAll();
     }
 
     const DEMO_DATA = {
@@ -330,7 +395,6 @@
       }
       const target = extractEnglishForSpeech(text);
       if (!target) return;
-
       const previewEl = document.getElementById("speak-preview-text");
       try {
         window.speechSynthesis.cancel();
@@ -339,7 +403,6 @@
         utter.rate = rate;
         utter.pitch = 1.0;
         utter.volume = 1.0;
-
         utter.onstart = () => { if (previewEl) previewEl.innerText = `🔊 正在朗讀：「${target}」`; };
         utter.onend = () => { if (previewEl) previewEl.innerText = `發音內容：「${target}」`; };
         setTimeout(() => { window.speechSynthesis.speak(utter); }, 50);
@@ -420,8 +483,7 @@
     function selectFishInfo(unit, fishObj, fishEl = null) {
       const card = document.getElementById("fish-info-card");
       if (!card) return;
-
-      const spotName = unit.building_name || unit.title || "神秘海域";
+      const spotName = unit.building_name || unit.title || "神秘關卡";
       const imgEl = document.getElementById("fish-card-img");
       const fbEl = document.getElementById("fish-card-fallback");
       imgEl.style.display = "block";
@@ -432,18 +494,15 @@
         fbEl.classList.remove("hidden");
       };
       imgEl.src = fishObj.fishImg;
-
       document.getElementById("fish-card-name").innerText = fishObj.name;
       document.getElementById("fish-card-source").innerText = `${unit.subject}・${spotName}`;
       document.getElementById("fish-card-desc").innerText = fishObj.desc;
-
       card.classList.remove("hidden");
-
       if (fishEl) {
         if (activeBubbleLabel) activeBubbleLabel.remove();
         const badge = document.createElement("div");
         badge.className = "fish-tooltip-pop absolute -top-7 left-1/2 bg-slate-950/95 border border-cyan-400 text-[11px] text-cyan-100 font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-lg pointer-events-none z-20";
-        badge.innerText = `🫧 ${fishObj.name}`;
+        badge.innerText = `✨ ${fishObj.name}`;
         fishEl.appendChild(badge);
         activeBubbleLabel = badge;
         setTimeout(() => {
@@ -459,14 +518,10 @@
       gradeUnits.forEach((u, gIdx) => {
         unitFishMap.set(String(u.unit_id) + "_" + gIdx, getFishByDisplayIndex(u, gIdx));
       });
-
       const filteredItems = [];
       gradeUnits.forEach((u, gIdx) => {
         if (currentSubject === "ALL" || u.subject === currentSubject) {
-          filteredItems.push({
-            unit: u,
-            fish: unitFishMap.get(String(u.unit_id) + "_" + gIdx)
-          });
+          filteredItems.push({ unit: u, fish: unitFishMap.get(String(u.unit_id) + "_" + gIdx) });
         }
       });
 
@@ -474,7 +529,6 @@
       const gearGrid = document.getElementById("gear-grid");
       const tankFishes = document.getElementById("aquarium-fishes");
       const emptyMsg = document.getElementById("aquarium-empty-msg");
-
       grid.innerHTML = "";
       gearGrid.innerHTML = "";
       tankFishes.innerHTML = "";
@@ -483,52 +537,35 @@
       let firstUnlockedPair = null;
 
       filteredItems.forEach(({ unit, fish }, idx) => {
-        const spotName = unit.building_name || unit.title || `第 ${idx + 1} 水域`;
+        const spotName = unit.building_name || unit.title || `第 ${idx + 1} 關`;
         const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
         const masteredInUnit = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id));
-        
-        // 修改 1：必須全部答對精通才會解鎖
         const isUnlocked = unitQs.length > 0 && masteredInUnit.length === unitQs.length;
-        const isAllMastered = isUnlocked;
         if (isUnlocked) {
           unlockedCount++;
           if (!firstUnlockedPair) firstUnlockedPair = { unit, fish };
         }
-
         const hasUnfixedBoss = unitQs.some(q => (q.is_boss || isIdInList(localProgress.wrongIds, q.question_id)) && !isIdInList(localProgress.masteredIds, q.question_id));
 
         const plot = document.createElement("div");
-        plot.className = `group relative h-36 sm:h-40 rounded-2xl overflow-hidden border-2 cursor-pointer transition transform active:scale-95 hover:scale-[1.02] shadow-lg bg-gradient-to-br from-sky-900 via-slate-900 to-cyan-950 ${
-          isAllMastered ? "border-emerald-400/90" : "border-slate-700/80"
-        }`;
+        plot.className = `group relative h-36 sm:h-40 rounded-2xl overflow-hidden border-2 cursor-pointer transition transform active:scale-95 hover:scale-[1.02] shadow-lg bg-gradient-to-br from-sky-900 via-slate-900 to-cyan-950 ${isUnlocked ? "border-emerald-400/90" : "border-slate-700/80"}`;
         plot.innerHTML = `
           <img src="${fish.sceneImg}" onerror="this.style.display='none'" alt="${spotName}" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-110 ${isUnlocked ? 'brightness-95' : 'brightness-[0.38] saturate-50'}">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-transparent"></div>
-
           <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
             ${hasUnfixedBoss ? '<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow">🔥 錯題</span>' : ''}
             ${isUnlocked ? '<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow">✓</span>' : ''}
           </div>
-
-          ${!isUnlocked ? `
-          <div class="absolute inset-0 flex items-center justify-center pb-6 pointer-events-none">
-            <div class="w-11 h-11 rounded-full bg-slate-900/75 border border-slate-500/60 backdrop-blur-sm flex items-center justify-center text-lg shadow-lg">🔒</div>
-          </div>
-          ` : ''}
-
+          ${!isUnlocked ? '<div class="absolute inset-0 flex items-center justify-center pb-6 pointer-events-none"><div class="w-11 h-11 rounded-full bg-slate-900/75 border border-slate-500/60 backdrop-blur-sm flex items-center justify-center text-lg shadow-lg">🔒</div></div>' : ''}
           <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 z-10">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                isUnlocked ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-600'
-              }">${idx + 1}</span>
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isUnlocked ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-600'}">${idx + 1}</span>
               <div class="min-w-0">
                 <div class="text-sm font-bold text-white truncate">${spotName}</div>
                 <div class="text-[11px] text-cyan-200/85 truncate">${unit.subject}・精熟 ${masteredInUnit.length}/${unitQs.length}</div>
               </div>
             </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 font-bold ${
-              isUnlocked ? 'bg-cyan-950/90 border border-cyan-500/60 text-cyan-200' : 'bg-slate-900/90 border border-slate-700 text-slate-400'
-            }">${isUnlocked ? fish.name : '待解鎖'}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 font-bold ${isUnlocked ? 'bg-cyan-950/90 border border-cyan-500/60 text-cyan-200' : 'bg-slate-900/90 border border-slate-700 text-slate-400'}">${isUnlocked ? fish.name : '待解鎖'}</span>
           </div>
         `;
         plot.addEventListener("click", () => startUnitQuiz(unit, fish));
@@ -537,17 +574,9 @@
         const gBtn = document.createElement("button");
         gBtn.type = "button";
         gBtn.disabled = !isUnlocked;
-        gBtn.className = `relative h-24 rounded-xl overflow-hidden border text-left transition ${
-          !isUnlocked
-            ? "bg-slate-950/70 border-dashed border-slate-700 text-slate-500 cursor-not-allowed flex flex-col items-center justify-center"
-            : "bg-gradient-to-br from-sky-900 to-cyan-950 border-cyan-500/60 hover:border-amber-400 active:scale-95 cursor-pointer shadow-md group"
-        }`;
-
+        gBtn.className = `relative h-24 rounded-xl overflow-hidden border text-left transition ${!isUnlocked ? "bg-slate-950/70 border-dashed border-slate-700 text-slate-500 cursor-not-allowed flex flex-col items-center justify-center" : "bg-gradient-to-br from-sky-900 to-cyan-950 border-cyan-500/60 hover:border-amber-400 active:scale-95 cursor-pointer shadow-md group"}`;
         if (!isUnlocked) {
-          gBtn.innerHTML = `
-            <span class="text-lg font-bold text-slate-500">?</span>
-            <span class="text-[11px] text-slate-400 mt-0.5">未解鎖 🔒</span>
-          `;
+          gBtn.innerHTML = `<span class="text-lg font-bold text-slate-500">?</span><span class="text-[11px] text-slate-400 mt-0.5">未解鎖 🔒</span>`;
         } else {
           gBtn.innerHTML = `
             <span class="absolute inset-0 flex items-center justify-center text-3xl pb-3 opacity-85">${fish.fallbackEmoji}</span>
@@ -569,25 +598,10 @@
           fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${speedClass}`;
           fishEl.style.top = `${topPos}%`;
           fishEl.style.left = `${10 + (idx * 18) % 66}%`;
-          // 修改 2：依體型區分大中小（lg / md / sm），移除圓形水泡邊框與底色，改成透明無框 + 投影
-          const sizeClass =
-            fish.size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24" :
-            fish.size === "sm" ? "w-10 h-10 sm:w-12 sm:h-12" :
-            "w-14 h-14 sm:w-16 sm:h-16";
-          const emojiSizeClass =
-            fish.size === "lg" ? "text-3xl" :
-            fish.size === "sm" ? "text-lg" :
-            "text-2xl";
-          fishEl.innerHTML = `
-            <div class="${sizeClass} flex items-center justify-center relative">
-              <span class="${emojiSizeClass}">${fish.fallbackEmoji}</span>
-              <img src="${fish.fishImg}" onerror="this.style.display='none'" alt="${fish.name}" class="absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
-            </div>
-          `;
-          fishEl.addEventListener("click", (e) => {
-            e.stopPropagation();
-            selectFishInfo(unit, fish, fishEl);
-          });
+          const sizeClass = fish.size === "lg" ? "w-20 h-20 sm:w-24 sm:h-24" : fish.size === "xs" ? "w-7 h-7 sm:w-9 sm:h-9" : fish.size === "sm" ? "w-10 h-10 sm:w-12 sm:h-12" : "w-14 h-14 sm:w-16 sm:h-16";
+          const emojiSizeClass = fish.size === "lg" ? "text-3xl" : fish.size === "xs" ? "text-sm" : fish.size === "sm" ? "text-lg" : "text-2xl";
+          fishEl.innerHTML = `<div class="${sizeClass} flex items-center justify-center relative"><span class="${emojiSizeClass}">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" alt="${fish.name}" class="absolute inset-0 w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]"></div>`;
+          fishEl.addEventListener("click", (e) => { e.stopPropagation(); selectFishInfo(unit, fish, fishEl); });
           tankFishes.appendChild(fishEl);
         }
       });
@@ -614,21 +628,19 @@
     function startUnitQuiz(unit, fish) {
       activeUnit = unit;
       activeFish = fish;
-      const spotName = unit.building_name || unit.title || "水域關卡";
+      const spotName = unit.building_name || unit.title || "關卡";
       const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
       if (unitQs.length === 0) return alert("此單元尚無題目！");
-
       const unmastered = unitQs.filter(q => !isIdInList(localProgress.masteredIds, q.question_id));
       let pool = unmastered.length > 0 ? unmastered : unitQs;
       if (pool.length > 1 && currentQuestion) {
         pool = pool.filter(q => String(q.question_id) !== String(currentQuestion.question_id));
       }
       currentQuestion = pool[Math.floor(Math.random() * pool.length)];
-
       const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
       const isAlreadyMastered = isIdInList(localProgress.masteredIds, currentQuestion.question_id);
 
-      document.getElementById("quiz-title").innerText = `水域挑戰：${spotName}`;
+      document.getElementById("quiz-title").innerText = `挑戰：${spotName}`;
       document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
       document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
       document.getElementById("question-text").innerText = currentQuestion.question_text;
@@ -647,7 +659,6 @@
         currentSpeakTarget = "";
         audioBar.classList.add("hidden");
       }
-
       document.getElementById("boss-badge").classList.toggle("hidden", !currentQuestion.is_boss);
       document.getElementById("practice-badge").classList.toggle("hidden", !isAlreadyMastered);
 
@@ -661,7 +672,6 @@
         btn.addEventListener("click", () => checkAnswer(unit, fish, idx, isAlreadyMastered));
         optsDiv.appendChild(btn);
       });
-
       document.getElementById("feedback-container").classList.add("hidden");
       document.getElementById("quiz-next-actions").classList.add("hidden");
       showModal("quiz-modal");
@@ -672,9 +682,7 @@
       const fb = document.getElementById("feedback-container");
       const nextActions = document.getElementById("quiz-next-actions");
       const nextBtn = document.getElementById("btn-next-question");
-
-      const allOptBtns = document.querySelectorAll(".quiz-opt-btn");
-      allOptBtns.forEach((btn, idx) => {
+      document.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
         btn.disabled = true;
         btn.classList.remove("hover:bg-sky-950", "cursor-pointer");
         if (idx === Number(currentQuestion.answer_idx)) {
@@ -685,31 +693,22 @@
           btn.className = "quiz-opt-btn w-full text-left bg-slate-950/40 border border-slate-800 text-slate-500 p-3 rounded-xl text-sm";
         }
       });
-
       if (String(unit.subject).includes("英")) {
         const correctOpt = currentQuestion.options[Number(currentQuestion.answer_idx)] || "";
         const engInCorrectOpt = extractEnglishForSpeech(correctOpt);
-        if (/[A-Za-z]/.test(engInCorrectOpt)) {
-          speakEnglishText(engInCorrectOpt, 0.9);
-        }
+        if (/[A-Za-z]/.test(engInCorrectOpt)) speakEnglishText(engInCorrectOpt, 0.9);
       }
-
       fb.classList.remove("hidden");
-
       const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
-
       if (isCorrect) {
         if (!isAlreadyMastered) {
           localProgress.masteredIds.push(currentQuestion.question_id);
           localProgress.wrongIds = localProgress.wrongIds.filter(id => String(id) !== String(currentQuestion.question_id));
-          
           const masteredAfter = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
           const remainingAfter = unitQs.length - masteredAfter;
-
           fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-emerald-950/90 border border-emerald-600 text-emerald-200";
-          // 修改 3：全部題目答對後才顯示解鎖魚兒
           if (remainingAfter === 0) {
-            fb.innerHTML = `<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-lg overflow-hidden border border-emerald-400 bg-sky-900 flex items-center justify-center relative shrink-0"><span class="text-xl">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain"></div><div>🎉 本關全部通關！<strong>${fish.name}</strong> 已游進你的魚缸！<br><span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span></div></div>`;
+            fb.innerHTML = `<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-lg overflow-hidden border border-emerald-400 bg-sky-900 flex items-center justify-center relative shrink-0"><span class="text-xl">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain"></div><div>🎉 本關全部通關！<strong>${fish.name}</strong> 已加入你的展示區！<br><span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span></div></div>`;
           } else {
             fb.innerHTML = `✅ 答對新題目！再完成 <strong>${remainingAfter} 題</strong>，就能解鎖 <strong>${fish.name}</strong> 囉！<br><span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span>`;
           }
@@ -718,63 +717,46 @@
           fb.innerHTML = `✅ 複習正確！（此題已精熟）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
         }
       } else {
-        if (!isIdInList(localProgress.wrongIds, currentQuestion.question_id)) {
-          localProgress.wrongIds.push(currentQuestion.question_id);
-        }
+        if (!isIdInList(localProgress.wrongIds, currentQuestion.question_id)) localProgress.wrongIds.push(currentQuestion.question_id);
         fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-rose-950 border border-rose-600 text-rose-200";
         fb.innerHTML = `❌ 答錯囉，已加入「錯題修補清單」！<br><span class="block mt-1 font-bold">💡 ${currentQuestion.explanation}</span>`;
       }
-
       const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
       const remainingCount = unitQs.length - masteredCount;
       document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
-
-      if (remainingCount > 0) {
-        nextBtn.innerText = `➡️ 挑戰下一題（本關還剩 ${remainingCount} 題未精熟）`;
-        nextBtn.className = "flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
-      } else {
-        nextBtn.innerText = `🔄 再隨機複習一題（本關已全數精熟！）`;
-        nextBtn.className = "flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
-      }
-
+      nextBtn.innerText = remainingCount > 0 ? `➡️ 挑戰下一題（本關還剩 ${remainingCount} 題未精熟）` : `🔄 再隨機複習一題（本關已全數精熟！）`;
+      nextBtn.className = remainingCount > 0 ? "flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition" : "flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
       nextActions.classList.remove("hidden");
-
       localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
       syncProgressToCloud();
       renderAll();
-      if (isCorrect && remainingCount === 0) {
-        selectFishInfo(unit, fish);
-      }
+      if (isCorrect && remainingCount === 0) selectFishInfo(unit, fish);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      const themeSwitcher = document.getElementById("theme-switcher");
+      if (themeSwitcher) {
+        themeSwitcher.addEventListener("change", (e) => applySiteTheme(e.target.value));
+      }
+
       document.getElementById("btn-open-config").addEventListener("click", () => {
         document.getElementById("cfg-gas-url").value = localStorage.getItem("cfg_gas_url") || "";
         document.getElementById("cfg-token").value = localStorage.getItem("cfg_token") || "";
         showModal("config-modal");
       });
-
       document.getElementById("btn-save-config").addEventListener("click", () => {
         localStorage.setItem("cfg_gas_url", document.getElementById("cfg-gas-url").value.trim());
         localStorage.setItem("cfg_token", document.getElementById("cfg-token").value.trim());
         hideModal("config-modal");
         initApp();
       });
-
-      document.getElementById("btn-speak-normal").addEventListener("click", () => {
-        if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.92);
-      });
-      document.getElementById("btn-speak-slow").addEventListener("click", () => {
-        if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.62);
-      });
-
+      document.getElementById("btn-speak-normal").addEventListener("click", () => { if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.92); });
+      document.getElementById("btn-speak-slow").addEventListener("click", () => { if (currentSpeakTarget) speakEnglishText(currentSpeakTarget, 0.62); });
       document.getElementById("btn-reset-unit").addEventListener("click", () => {
         if (!activeUnit) return;
         const spotName = activeUnit.building_name || activeUnit.title || "本關卡";
         if (!confirm(`確定要清空「${spotName}」的作答紀錄並重新挑戰嗎？`)) return;
-        const unitQIds = (appData.questions || [])
-          .filter(q => String(q.unit_id) === String(activeUnit.unit_id))
-          .map(q => String(q.question_id));
+        const unitQIds = (appData.questions || []).filter(q => String(q.unit_id) === String(activeUnit.unit_id)).map(q => String(q.question_id));
         localProgress.masteredIds = localProgress.masteredIds.filter(id => !unitQIds.includes(String(id)));
         localProgress.wrongIds = localProgress.wrongIds.filter(id => !unitQIds.includes(String(id)));
         localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
@@ -782,35 +764,26 @@
         renderAll();
         startUnitQuiz(activeUnit, activeFish);
       });
-
       document.getElementById("btn-reset-all").addEventListener("click", () => {
-        if (!confirm("確定要清空魚缸裡所有的魚種與全部答題紀錄，從零開始重新挑戰嗎？")) return;
+        if (!confirm("確定要清空所有生物與全部答題紀錄，從零開始重新挑戰嗎？")) return;
         localProgress = { masteredIds: [], wrongIds: [], equippedUnitIds: [] };
         localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
         syncProgressToCloud();
         renderAll();
       });
-
       document.getElementById("btn-next-question").addEventListener("click", () => {
         if (activeUnit && activeFish) startUnitQuiz(activeUnit, activeFish);
       });
-
       document.getElementById("btn-open-report").addEventListener("click", () => {
         document.getElementById("stat-mastered").innerText = `${localProgress.masteredIds.length} 題`;
-        
-        // 修改 4：戰績報告統計改為 every（全部答對才算解鎖）
         const unlockedUnits = (appData.units || []).filter(u => {
           const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(u.unit_id));
           return unitQs.length > 0 && unitQs.every(q => isIdInList(localProgress.masteredIds, q.question_id));
         });
         document.getElementById("stat-fish-count").innerText = `${unlockedUnits.length} 種`;
-
         const weakQs = (appData.questions || []).filter(q => isIdInList(localProgress.wrongIds, q.question_id));
         const list = document.getElementById("weakness-list");
-        list.innerHTML = weakQs.length === 0
-          ? "<li>目前觀念全數精通，沒有待修補弱點！</li>"
-          : weakQs.map(q => `<li>${q.explanation}</li>`).join("");
-
+        list.innerHTML = weakQs.length === 0 ? "<li>目前觀念全數精通，沒有待修補弱點！</li>" : weakQs.map(q => `<li>${q.explanation}</li>`).join("");
         if (weakQs.length > 0) {
           const weakUnit = (appData.units || []).find(u => String(u.unit_id) === String(weakQs[0].unit_id));
           const weakName = weakUnit ? (weakUnit.building_name || weakUnit.title) : "待加強";
@@ -820,23 +793,19 @@
         }
         showModal("report-modal");
       });
-
       document.getElementById("btn-capture-report").addEventListener("click", () => {
-        const name = document.getElementById("student-name").value || "小小水族探險家";
+        const name = document.getElementById("student-name").value || "小小探險家";
         html2canvas(document.getElementById("report-card")).then(canvas => {
           const link = document.createElement("a");
-          link.download = `${name}_水族戰績診斷單.png`;
+          link.download = `${name}_戰績診斷單.png`;
           link.href = canvas.toDataURL();
           link.click();
         });
       });
-
       document.querySelectorAll(".close-modal-btn").forEach(btn => {
         btn.addEventListener("click", () => hideModal(btn.dataset.close));
       });
-
       document.getElementById("grade-filter").addEventListener("change", renderAll);
-
       document.querySelectorAll(".sub-tab").forEach(btn => {
         btn.addEventListener("click", () => {
           currentSubject = btn.dataset.sub;
@@ -849,6 +818,7 @@
         });
       });
 
+      applySiteTheme(currentTheme);
       initApp();
     });
   </script>
