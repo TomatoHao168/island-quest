@@ -217,6 +217,15 @@
         </div>
       </div>
 
+      <!-- 英語島專用：多元複習模式切換（看字選義＋聽音辨字＋直接打字拼字＋隨機混合） -->
+      <div id="english-mode-bar" class="hidden mb-3 flex flex-wrap items-center gap-1.5 bg-slate-950/70 border border-sky-800/70 rounded-xl p-2">
+        <span class="text-[11px] text-sky-300 font-bold px-1">複習模式：</span>
+        <button type="button" class="eng-mode-btn bg-cyan-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer" data-mode="mc">📖 看字選義</button>
+        <button type="button" class="eng-mode-btn bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-xs cursor-pointer" data-mode="listen">🎧 聽音辨字</button>
+        <button type="button" class="eng-mode-btn bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-xs cursor-pointer" data-mode="spell">⌨️ 拼字練習</button>
+        <button type="button" class="eng-mode-btn bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-xs cursor-pointer" data-mode="mix">🎲 隨機混合</button>
+      </div>
+
       <!-- 英語港專用：語音朗讀控制列 -->
       <div id="english-audio-bar" class="hidden mb-3 flex flex-wrap items-center gap-2 bg-sky-950/60 border border-sky-700/60 rounded-xl p-2.5">
         <button id="btn-speak-normal" type="button" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition shadow">
@@ -358,7 +367,7 @@
       { name: "黃金海馬", size: "sm", fishImg: "images/seahorse.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🐡", desc: "海馬會用捲曲的尾巴緊緊勾住海草抵抗海流，而且是由海馬爸爸負責育兒的特別魚類！" },
       { name: "藍倒吊", size: "sm", fishImg: "images/blue-tang.png", sceneImg: "images/manta.png", fallbackEmoji: "🐟", desc: "擁有寶藍色身體與鮮黃色尾巴，常成群在珊瑚礁區啃食藻類，保持珊瑚健康。" },
       { name: "鬼蝠魟", size: "lg", fishImg: "images/manta.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🦈", desc: "展開寬大的胸鰭像在海底飛翔的溫柔巨人，張大嘴巴濾食海洋中的浮游生物。" },
-      { name: "海月水母", size: "xs", fishImg: "images/tank-bg.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🪼", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
+      { name: "海月水母", size: "xs", fishImg: "images/tank-bg.png", sceneImg: "images/coral.jpg", fallbackEmoji: "💧", desc: "身體超過95%都是水分，像半透明的降落傘隨著深藍洋流優雅漂浮。" },
       { name: "綠蠵龜", size: "md", fishImg: "images/sea_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "洄游千里的海洋旅行家，長大後會憑著地磁記憶回到自己出生的沙灘產卵。" },
       { name: "瓶鼻海豚", size: "md", fishImg: "images/dolphin.png", sceneImg: "images/manta.png", fallbackEmoji: "🐬", desc: "聰明又愛社交的海洋哺乳類，會發出聲波利用回聲定位尋找魚群夥伴。" },
       { name: "斑點鷹魟", size: "md", fishImg: "images/eagle_ray.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐟", desc: "背部佈滿白色斑點，常在清澈的熱帶潟湖與珊瑚礁海域優雅滑行。" },
@@ -369,7 +378,7 @@
       { name: "玳瑁海龜", size: "md", fishImg: "images/hawksbill_turtle.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐢", desc: "擁有像老鷹般尖銳的嘴喙，專門在珊瑚礁縫隙中尋找海綿為食。" },
       { name: "白鯨", size: "lg", fishImg: "images/beluga.png", sceneImg: "images/manta.png", fallbackEmoji: "🐋", desc: "全身雪白且能發出豐富多變的叫聲，被稱為「海中金絲雀」。" },
       { name: "蝶魚", size: "sm", fishImg: "images/butterflyfish.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐠", desc: "成雙成對在珊瑚礁穿梭，尾部常有像眼睛的黑點，用來迷惑掠食者。" },
-      { name: "港海豹", size: "md", fishImg: "images/harbor_seal.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🦭", desc: "在海裡是敏捷的游泳高手，嘴邊的長鬍鬚能感應水中魚群游動的水波。" },
+      { name: "港海豹", size: "md", fishImg: "images/harbor_seal.png", sceneImg: "images/coral.jpg", fallbackEmoji: "🐳", desc: "在海裡是敏捷的游泳高手，嘴邊的長鬍鬚能感應水中魚群游動的水波。" },
       { name: "海獺", size: "md", fishImg: "images/sea_otter.png", sceneImg: "images/clownfish.png", fallbackEmoji: "🦦", desc: "會仰躺在海面上用石頭敲開貝殼，睡覺時還會用海藻把自己固定住！" },
       { name: "國王企鵝", size: "md", fishImg: "images/king_penguin.png", sceneImg: "images/manta.png", fallbackEmoji: "🐧", desc: "脖子兩側有鮮豔的橘黃色斑紋，潛入海中捕魚的速度非常驚人。" },
       { name: "太平洋章魚", size: "md", fishImg: "images/octopus.png", sceneImg: "images/tank-bg.png", fallbackEmoji: "🐙", desc: "擁有三顆心臟與超強偽裝變色能力，能瞬間融入周圍岩石的顏色。" },
@@ -396,6 +405,7 @@
 
     let currentTheme = localStorage.getItem("island_site_theme") || "aquarium";
     let currentUser = JSON.parse(localStorage.getItem("island_current_user") || "null");
+    let currentEnglishMode = localStorage.getItem("island_english_mode") || "mc"; // "mc" | "listen" | "spell" | "mix"
 
     function getProgressKey() {
       const uid = currentUser ? currentUser.user_id : "guest";
@@ -425,6 +435,15 @@
       if (logoutBtn) {
         logoutBtn.classList.toggle("hidden", !currentUser);
       }
+    }
+
+    function updateEnglishModeButtons() {
+      document.querySelectorAll(".eng-mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === currentEnglishMode;
+        btn.className = active
+          ? "eng-mode-btn bg-cyan-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer"
+          : "eng-mode-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-xs cursor-pointer";
+      });
     }
 
     function getFishByDisplayIndex(unit, displayIndex) {
@@ -488,13 +507,15 @@
         { unit_id: 1, grade: "五上", subject: "國語", title: "珊瑚礁探險", building_name: "珊瑚礁探險", gear_name: "小丑魚" },
         { unit_id: 2, grade: "五上", subject: "數學", title: "海葵祕境", building_name: "海葵祕境", gear_name: "黃金海馬" },
         { unit_id: 3, grade: "五上", subject: "社會", title: "沉船遺跡", building_name: "沉船遺跡", gear_name: "藍倒吊" },
-        { unit_id: 5, grade: "五上", subject: "自然", title: "海島挑戰", building_name: "海島挑戰", gear_name: "鬼蝠魟" }
+        { unit_id: 5, grade: "五上", subject: "自然", title: "海島挑戰", building_name: "海島挑戰", gear_name: "鬼蝠魟" },
+        { unit_id: 10, grade: "五上", subject: "英語", title: "主題一：人物港", building_name: "主題一：人物港", gear_name: "神仙魚" }
       ],
       questions: [
         { question_id: 101, unit_id: 1, question_text: "「海葵與小丑魚互相幫忙、共同生活」在自然與語文描述中稱為什麼關係？", options: ["A) 共生關係", "B) 競爭關係", "C) 寄生關係", "D) 掠食關係"], answer_idx: 0, explanation: "小丑魚幫海葵清理並吸引小魚，海葵則用觸手保護小丑魚，稱為共生。", is_boss: false },
         { question_id: 102, unit_id: 2, question_text: "水族箱裡有 12 隻小丑魚，其中 1/3 躲在海葵裡，請問海葵裡有幾隻小丑魚？", options: ["A) 3 隻", "B) 4 隻", "C) 6 隻", "D) 8 隻"], answer_idx: 1, explanation: "12 除以 3 等於 4，所以有 4 隻小丑魚躲在海葵裡。", is_boss: true },
         { question_id: 103, unit_id: 3, question_text: "臺灣四面環海，早期先民渡海來臺時主要依賴什麼動力航行？", options: ["A) 季風與洋流", "B) 核能引擎", "C) 太陽能板", "D) 高速鐵路"], answer_idx: 0, explanation: "早期帆船主要順著季風與黑潮等洋流方向航行。", is_boss: false },
-        { question_id: 105, unit_id: 5, question_text: "珊瑚礁生態系被譽為「海中熱帶雨林」，最主要的原因是什麼？", options: ["A) 生物多樣性極高", "B) 海水溫度跟沙漠一樣高", "C) 裡面長滿陸地樹木", "D) 只有一種魚能生存"], answer_idx: 0, explanation: "珊瑚礁提供棲息與躲藏空間，孕育了極為豐富的海洋生物。", is_boss: false }
+        { question_id: 105, unit_id: 5, question_text: "珊瑚礁生態系被譽為「海中熱帶雨林」，最主要的原因是什麼？", options: ["A) 生物多樣性極高", "B) 海水溫度跟沙漠一樣高", "C) 裡面長滿陸地樹木", "D) 只有一種魚能生存"], answer_idx: 0, explanation: "珊瑚礁提供棲息與躲藏空間，孕育了極為豐富的海洋生物。", is_boss: false },
+        { question_id: 130, unit_id: 10, question_text: "單字「baby」的中文意思是什麼？", options: ["A) 嬰兒", "B) 老師", "C) 學生", "D) 醫生"], answer_idx: 0, explanation: "baby (n.) 嬰兒。", is_boss: false }
       ]
     };
 
@@ -518,6 +539,14 @@
       return cleaned;
     }
 
+    function parseEnglishCard(q) {
+      const wordMatch = String(q.question_text || "").match(/「([A-Za-z0-9\s\-']+)」/);
+      const word = wordMatch ? wordMatch[1].trim() : extractEnglishForSpeech(q.question_text);
+      const rawCorrectOpt = String((q.options || [])[Number(q.answer_idx)] || "");
+      const meaning = rawCorrectOpt.replace(/^[A-Da-d][\)\.\:：\s]+/, "").trim();
+      return { word, meaning };
+    }
+
     function speakEnglishText(text, rate = 0.92) {
       if (!("speechSynthesis" in window)) {
         alert("瀏覽器不支援語音功能。");
@@ -533,8 +562,14 @@
         utter.rate = rate;
         utter.pitch = 1.0;
         utter.volume = 1.0;
-        utter.onstart = () => { if (previewEl) previewEl.innerText = `🔊 正在朗讀：「${target}」`; };
-        utter.onend = () => { if (previewEl) previewEl.innerText = `發音內容：「${target}」`; };
+        utter.onstart = () => { if (previewEl) previewEl.innerText = "🔊 正在播放發音..."; };
+        utter.onend = () => {
+          if (previewEl) {
+            previewEl.innerText = (currentEnglishMode === "listen" || currentEnglishMode === "spell")
+              ? "已播放完畢（作答後顯示單字）"
+              : `發音內容：「${target}」`;
+          }
+        };
         setTimeout(() => { window.speechSynthesis.speak(utter); }, 50);
       } catch (err) { console.error(err); }
     }
@@ -558,7 +593,6 @@
           qid = `q_${q.unit_id}_${idx + 1}`;
         }
         seen.add(String(qid));
-        // 兼容後端回傳 opt_a~opt_d 欄位
         const opts = q.options || [q.opt_a, q.opt_b, q.opt_c, q.opt_d].filter(v => v !== undefined && v !== null && String(v) !== "");
         return { ...q, question_id: qid, options: opts };
       });
@@ -566,6 +600,7 @@
 
     async function initApp() {
       updateHeaderUserUI();
+      updateEnglishModeButtons();
       localProgress = loadLocalProgress();
       const gasUrl = localStorage.getItem("cfg_gas_url");
       const savedPin = localStorage.getItem("island_saved_pin");
@@ -883,81 +918,15 @@
       document.getElementById("collection-count-label").innerText = `${unlockedCount} / ${total} 已收集`;
     }
 
-    function startUnitQuiz(unit, fish) {
-      activeUnit = unit;
-      activeFish = fish;
-      const spotName = unit.building_name || unit.title || "關卡";
-      const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
-      if (unitQs.length === 0) return alert("此單元尚無題目！");
-      const unmastered = unitQs.filter(q => !isIdInList(localProgress.masteredIds, q.question_id));
-      let pool = unmastered.length > 0 ? unmastered : unitQs;
-      if (pool.length > 1 && currentQuestion) {
-        pool = pool.filter(q => String(q.question_id) !== String(currentQuestion.question_id));
-      }
-      currentQuestion = pool[Math.floor(Math.random() * pool.length)];
-      const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
-      const isAlreadyMastered = isIdInList(localProgress.masteredIds, currentQuestion.question_id);
-
-      document.getElementById("quiz-title").innerText = `挑戰：${spotName}`;
-      document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
-      document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
-      document.getElementById("question-text").innerText = currentQuestion.question_text;
-
-      const audioBar = document.getElementById("english-audio-bar");
-      const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
-      if (isEnglish) {
-        currentSpeakTarget = extractEnglishForSpeech(currentQuestion.question_text);
-        if (!/[A-Za-z]/.test(currentSpeakTarget)) {
-          const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
-          currentSpeakTarget = extractEnglishForSpeech(correctOpt);
-        }
-        document.getElementById("speak-preview-text").innerText = currentSpeakTarget ? `發音內容：「${currentSpeakTarget}」` : "";
-        audioBar.classList.remove("hidden");
-      } else {
-        currentSpeakTarget = "";
-        audioBar.classList.add("hidden");
-      }
-      document.getElementById("boss-badge").classList.toggle("hidden", !currentQuestion.is_boss);
-      document.getElementById("practice-badge").classList.toggle("hidden", !isAlreadyMastered);
-
-      const optsDiv = document.getElementById("options-container");
-      optsDiv.innerHTML = "";
-      currentQuestion.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "quiz-opt-btn w-full text-left bg-slate-950 border border-sky-800 p-3 rounded-xl text-sm transition cursor-pointer hover:bg-sky-950";
-        btn.innerText = opt;
-        btn.addEventListener("click", () => checkAnswer(unit, fish, idx, isAlreadyMastered));
-        optsDiv.appendChild(btn);
-      });
-      document.getElementById("feedback-container").classList.add("hidden");
-      document.getElementById("quiz-next-actions").classList.add("hidden");
-      showModal("quiz-modal");
-    }
-
-    function checkAnswer(unit, fish, chosenIdx, isAlreadyMastered) {
-      const isCorrect = chosenIdx === Number(currentQuestion.answer_idx);
+    // 統一處理作答結果（支援選擇題與直接打字拼字）
+    function handleQuizResult(unit, fish, isCorrect, isAlreadyMastered, extraNote = "") {
       const fb = document.getElementById("feedback-container");
       const nextActions = document.getElementById("quiz-next-actions");
       const nextBtn = document.getElementById("btn-next-question");
-      document.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
-        btn.disabled = true;
-        btn.classList.remove("hover:bg-sky-950", "cursor-pointer");
-        if (idx === Number(currentQuestion.answer_idx)) {
-          btn.className = "quiz-opt-btn w-full text-left bg-emerald-950 border-2 border-emerald-500 text-emerald-100 p-3 rounded-xl text-sm font-bold";
-        } else if (idx === chosenIdx && !isCorrect) {
-          btn.className = "quiz-opt-btn w-full text-left bg-rose-950 border-2 border-rose-500 text-rose-100 p-3 rounded-xl text-sm";
-        } else {
-          btn.className = "quiz-opt-btn w-full text-left bg-slate-950/40 border border-slate-800 text-slate-500 p-3 rounded-xl text-sm";
-        }
-      });
-      if (String(unit.subject).includes("英")) {
-        const correctOpt = currentQuestion.options[Number(currentQuestion.answer_idx)] || "";
-        const engInCorrectOpt = extractEnglishForSpeech(correctOpt);
-        if (/[A-Za-z]/.test(engInCorrectOpt)) speakEnglishText(engInCorrectOpt, 0.9);
-      }
       fb.classList.remove("hidden");
       const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
+      const noteHtml = extraNote ? `<span class="block mt-1 text-amber-200">${extraNote}</span>` : "";
+
       if (isCorrect) {
         if (!isAlreadyMastered) {
           localProgress.masteredIds.push(currentQuestion.question_id);
@@ -966,18 +935,18 @@
           const remainingAfter = unitQs.length - masteredAfter;
           fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-emerald-950/90 border border-emerald-600 text-emerald-200";
           if (remainingAfter === 0) {
-            fb.innerHTML = `<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-lg overflow-hidden border border-emerald-400 bg-sky-900 flex items-center justify-center relative shrink-0"><span class="text-xl">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain"></div><div>🎉 本關全部通關！<strong>${fish.name}</strong> 已加入你的展示區！<br><span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span></div></div>`;
+            fb.innerHTML = `<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-lg overflow-hidden border border-emerald-400 bg-sky-900 flex items-center justify-center relative shrink-0"><span class="text-xl">${fish.fallbackEmoji}</span><img src="${fish.fishImg}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain"></div><div>🎉 本關全部通關！<strong>${fish.name}</strong> 已加入你的展示區！${noteHtml}<span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span></div></div>`;
           } else {
-            fb.innerHTML = `✅ 答對新題目！再完成 <strong>${remainingAfter} 題</strong>，就能解鎖 <strong>${fish.name}</strong> 囉！<br><span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span>`;
+            fb.innerHTML = `✅ 答對新題目！再完成 <strong>${remainingAfter} 題</strong>，就能解鎖 <strong>${fish.name}</strong> 囉！${noteHtml}<span class="block mt-1 text-emerald-100/90">💡 ${currentQuestion.explanation}</span>`;
           }
         } else {
           fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-slate-800/80 border border-slate-600 text-slate-200";
-          fb.innerHTML = `✅ 複習正確！（此題已精熟）<br><span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
+          fb.innerHTML = `✅ 複習正確！（此題已精熟）${noteHtml}<span class="block mt-1">💡 ${currentQuestion.explanation}</span>`;
         }
       } else {
         if (!isIdInList(localProgress.wrongIds, currentQuestion.question_id)) localProgress.wrongIds.push(currentQuestion.question_id);
         fb.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm bg-rose-950 border border-rose-600 text-rose-200";
-        fb.innerHTML = `❌ 答錯囉，已加入「錯題修補清單」！<br><span class="block mt-1 font-bold">💡 ${currentQuestion.explanation}</span>`;
+        fb.innerHTML = `❌ 答錯囉，已加入「錯題修補清單」！${noteHtml}<span class="block mt-1 font-bold">💡 ${currentQuestion.explanation}</span>`;
       }
       const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
       const remainingCount = unitQs.length - masteredCount;
@@ -996,11 +965,176 @@
       if (isCorrect && remainingCount === 0) selectFishInfo(unit, fish);
     }
 
+    function renderSpellingInput(optsDiv, unit, fish, card, isAlreadyMastered) {
+      const maskedHint = card.word
+        .split("")
+        .map((ch, i) => (ch === " " || ch === "-" || ch === "'" || i === 0 ? ch : "_"))
+        .join(" ");
+
+      optsDiv.innerHTML = `
+        <div class="bg-sky-950/50 border border-cyan-500/50 rounded-xl p-4 space-y-3">
+          <div class="text-xs text-sky-300">中文提示：<strong class="text-amber-300 text-base ml-1">${card.meaning}</strong></div>
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-300">
+            <span>字數提示：<code class="text-cyan-300 font-bold tracking-widest">${maskedHint}</code></span>
+            <button type="button" id="btn-spell-replay" class="bg-sky-800 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">🔊 再聽一次</button>
+          </div>
+          <input id="spell-answer-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+            placeholder="請直接輸入英文單字..."
+            class="w-full bg-slate-950 border-2 border-cyan-600 rounded-xl px-4 py-3 text-base text-white font-bold focus:outline-none focus:border-amber-400">
+          <button id="btn-submit-spell" type="button"
+            class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer shadow">
+            ✅ 送出拼字檢查
+          </button>
+        </div>
+      `;
+
+      const inputEl = document.getElementById("spell-answer-input");
+      const submitBtn = document.getElementById("btn-submit-spell");
+      document.getElementById("btn-spell-replay").addEventListener("click", () => speakEnglishText(card.word, 0.85));
+
+      const checkSpelling = () => {
+        const userVal = inputEl.value.trim().toLowerCase().replace(/\s+/g, " ");
+        const targetVal = card.word.trim().toLowerCase().replace(/\s+/g, " ");
+        if (!userVal) return;
+        inputEl.disabled = true;
+        submitBtn.disabled = true;
+        const isCorrect = userVal === targetVal;
+        speakEnglishText(card.word, 0.9);
+        handleQuizResult(unit, fish, isCorrect, isAlreadyMastered, `正確拼法：<strong>${card.word}</strong>`);
+      };
+
+      submitBtn.addEventListener("click", checkSpelling);
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkSpelling();
+      });
+      setTimeout(() => inputEl.focus(), 120);
+    }
+
+    function startUnitQuiz(unit, fish) {
+      activeUnit = unit;
+      activeFish = fish;
+      const spotName = unit.building_name || unit.title || "關卡";
+      const unitQs = (appData.questions || []).filter(q => String(q.unit_id) === String(unit.unit_id));
+      if (unitQs.length === 0) return alert("此單元尚無題目！");
+      const unmastered = unitQs.filter(q => !isIdInList(localProgress.masteredIds, q.question_id));
+      let pool = unmastered.length > 0 ? unmastered : unitQs;
+      if (pool.length > 1 && currentQuestion) {
+        pool = pool.filter(q => String(q.question_id) !== String(currentQuestion.question_id));
+      }
+      currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+      const masteredCount = unitQs.filter(q => isIdInList(localProgress.masteredIds, q.question_id)).length;
+      const isAlreadyMastered = isIdInList(localProgress.masteredIds, currentQuestion.question_id);
+
+      document.getElementById("quiz-title").innerText = `挑戰：${spotName}`;
+      document.getElementById("quiz-subject").innerText = `${unit.grade}・${unit.subject}`;
+      document.getElementById("quiz-unit-progress").innerText = `本關精熟度：${masteredCount} / ${unitQs.length} 題`;
+
+      const modeBar = document.getElementById("english-mode-bar");
+      const audioBar = document.getElementById("english-audio-bar");
+      const isEnglish = String(unit.subject).includes("英") || String(unit.subject).toLowerCase().includes("eng");
+
+      let effectiveMode = "mc";
+      let engCard = null;
+
+      if (isEnglish) {
+        modeBar.classList.remove("hidden");
+        updateEnglishModeButtons();
+        engCard = parseEnglishCard(currentQuestion);
+        currentSpeakTarget = engCard.word || extractEnglishForSpeech(currentQuestion.question_text);
+        if (!/[A-Za-z]/.test(currentSpeakTarget)) {
+          const correctOpt = currentQuestion.options[currentQuestion.answer_idx] || "";
+          currentSpeakTarget = extractEnglishForSpeech(correctOpt);
+        }
+        effectiveMode = currentEnglishMode === "mix"
+          ? ["mc", "listen", "spell"][Math.floor(Math.random() * 3)]
+          : currentEnglishMode;
+
+        document.getElementById("speak-preview-text").innerText =
+          (effectiveMode === "listen" || effectiveMode === "spell")
+            ? "🎧 請點擊播放聽發音（作答後顯示單字）"
+            : (currentSpeakTarget ? `發音內容：「${currentSpeakTarget}」` : "");
+        audioBar.classList.remove("hidden");
+      } else {
+        modeBar.classList.add("hidden");
+        currentSpeakTarget = "";
+        audioBar.classList.add("hidden");
+      }
+
+      document.getElementById("boss-badge").classList.toggle("hidden", !currentQuestion.is_boss);
+      document.getElementById("practice-badge").classList.toggle("hidden", !isAlreadyMastered);
+
+      const optsDiv = document.getElementById("options-container");
+      optsDiv.innerHTML = "";
+
+      if (isEnglish && effectiveMode === "spell" && engCard && /[A-Za-z]/.test(engCard.word)) {
+        document.getElementById("question-text").innerText = "⌨️ 拼字練習：請根據中文提示與發音，直接輸入完整的英文單字：";
+        renderSpellingInput(optsDiv, unit, fish, engCard, isAlreadyMastered);
+        setTimeout(() => speakEnglishText(engCard.word, 0.88), 200);
+      } else {
+        if (isEnglish && effectiveMode === "listen" && engCard && /[A-Za-z]/.test(engCard.word)) {
+          document.getElementById("question-text").innerText = "🎧 聽音辨字：請仔細聽發音，選出正確的中文意思！";
+          setTimeout(() => speakEnglishText(engCard.word, 0.88), 200);
+        } else {
+          document.getElementById("question-text").innerText = currentQuestion.question_text;
+        }
+        currentQuestion.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt-btn w-full text-left bg-slate-950 border border-sky-800 p-3 rounded-xl text-sm transition cursor-pointer hover:bg-sky-950";
+          btn.innerText = opt;
+          btn.addEventListener("click", () => checkAnswer(unit, fish, idx, isAlreadyMastered, isEnglish ? engCard : null, effectiveMode));
+          optsDiv.appendChild(btn);
+        });
+      }
+
+      document.getElementById("feedback-container").classList.add("hidden");
+      document.getElementById("quiz-next-actions").classList.add("hidden");
+      showModal("quiz-modal");
+    }
+
+    function checkAnswer(unit, fish, chosenIdx, isAlreadyMastered, engCard = null, effectiveMode = "mc") {
+      const isCorrect = chosenIdx === Number(currentQuestion.answer_idx);
+      document.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-sky-950", "cursor-pointer");
+        if (idx === Number(currentQuestion.answer_idx)) {
+          btn.className = "quiz-opt-btn w-full text-left bg-emerald-950 border-2 border-emerald-500 text-emerald-100 p-3 rounded-xl text-sm font-bold";
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.className = "quiz-opt-btn w-full text-left bg-rose-950 border-2 border-rose-500 text-rose-100 p-3 rounded-xl text-sm";
+        } else {
+          btn.className = "quiz-opt-btn w-full text-left bg-slate-950/40 border border-slate-800 text-slate-500 p-3 rounded-xl text-sm";
+        }
+      });
+      if (String(unit.subject).includes("英") && currentSpeakTarget) {
+        speakEnglishText(currentSpeakTarget, 0.9);
+      }
+      const extraNote = (engCard && effectiveMode === "listen")
+        ? `正確單字：<strong>${engCard.word}</strong>`
+        : "";
+      handleQuizResult(unit, fish, isCorrect, isAlreadyMastered, extraNote);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const themeSwitcher = document.getElementById("theme-switcher");
       if (themeSwitcher) {
-        themeSwitcher.addEventListener("change", (e) => applySiteTheme(e.target.value));
+        themeSwitcher.addEventListener("change", (e) => {
+          applySiteTheme(e.target.value);
+          if (currentUser) {
+            currentUser.theme_pref = currentTheme === "dino" ? "dino" : "ocean";
+            localStorage.setItem("island_current_user", JSON.stringify(currentUser));
+            syncProgressToCloud();
+          }
+        });
       }
+
+      document.querySelectorAll(".eng-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentEnglishMode = btn.dataset.mode;
+          localStorage.setItem("island_english_mode", currentEnglishMode);
+          updateEnglishModeButtons();
+          if (activeUnit && activeFish) startUnitQuiz(activeUnit, activeFish);
+        });
+      });
 
       document.getElementById("btn-open-login").addEventListener("click", () => showModal("login-modal"));
       document.getElementById("btn-submit-login").addEventListener("click", () => {
