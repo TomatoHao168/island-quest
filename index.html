@@ -15,25 +15,25 @@
       100% { transform: translateX(-14px) translateY(0px) scaleX(1); }
     }
     @keyframes walk {
-      0%   { transform: translateX(-12px) translateY(0px) scaleX(1); }
-      12%  { transform: translateX(-6px)  translateY(-3px) scaleX(1); }
-      24%  { transform: translateX(0px)   translateY(0px) scaleX(1); }
-      36%  { transform: translateX(8px)   translateY(-3px) scaleX(1); }
-      48%  { transform: translateX(16px)  translateY(0px) scaleX(1); }
-      50%  { transform: translateX(16px)  translateY(0px) scaleX(-1); }
-      62%  { transform: translateX(8px)   translateY(-3px) scaleX(-1); }
-      74%  { transform: translateX(0px)   translateY(0px) scaleX(-1); }
-      86%  { transform: translateX(-6px)  translateY(-3px) scaleX(-1); }
-      98%  { transform: translateX(-12px) translateY(0px) scaleX(-1); }
+      0% { transform: translateX(-12px) translateY(0px) scaleX(1); }
+      12% { transform: translateX(-6px) translateY(-3px) scaleX(1); }
+      24% { transform: translateX(0px) translateY(0px) scaleX(1); }
+      36% { transform: translateX(8px) translateY(-3px) scaleX(1); }
+      48% { transform: translateX(16px) translateY(0px) scaleX(1); }
+      50% { transform: translateX(16px) translateY(0px) scaleX(-1); }
+      62% { transform: translateX(8px) translateY(-3px) scaleX(-1); }
+      74% { transform: translateX(0px) translateY(0px) scaleX(-1); }
+      86% { transform: translateX(-6px) translateY(-3px) scaleX(-1); }
+      98% { transform: translateX(-12px) translateY(0px) scaleX(-1); }
       100% { transform: translateX(-12px) translateY(0px) scaleX(1); }
     }
     @keyframes fly {
-      0%   { transform: translateX(-22px) translateY(0px) scaleX(1); }
-      25%  { transform: translateX(0px)   translateY(-8px) scaleX(1); }
-      48%  { transform: translateX(24px)  translateY(-2px) scaleX(1); }
-      50%  { transform: translateX(24px)  translateY(-2px) scaleX(-1); }
-      75%  { transform: translateX(0px)   translateY(6px) scaleX(-1); }
-      98%  { transform: translateX(-22px) translateY(0px) scaleX(-1); }
+      0% { transform: translateX(-22px) translateY(0px) scaleX(1); }
+      25% { transform: translateX(0px) translateY(-8px) scaleX(1); }
+      48% { transform: translateX(24px) translateY(-2px) scaleX(1); }
+      50% { transform: translateX(24px) translateY(-2px) scaleX(-1); }
+      75% { transform: translateX(0px) translateY(6px) scaleX(-1); }
+      98% { transform: translateX(-22px) translateY(0px) scaleX(-1); }
       100% { transform: translateX(-22px) translateY(0px) scaleX(1); }
     }
     @keyframes float-bubble {
@@ -75,6 +75,12 @@
         <option value="aquarium">🐠 時空水族島</option>
         <option value="dino">🦕 時空恐龍島</option>
       </select>
+      <button id="btn-open-login" type="button" class="bg-sky-950/90 hover:bg-sky-900 text-amber-300 border border-amber-500/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold cursor-pointer transition">
+        👤 <span id="header-user-name">未登入</span>
+      </button>
+      <button id="btn-open-leaderboard" type="button" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl shadow text-xs sm:text-sm cursor-pointer transition">
+        🏆 週排行
+      </button>
       <button id="btn-open-config" type="button" class="bg-sky-950/80 hover:bg-sky-900 text-sky-100 px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer border border-sky-700/60 transition">
         🔑 連線設定
       </button>
@@ -249,11 +255,11 @@
         <input type="text" id="cfg-gas-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2 text-xs text-white">
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">存取驗證權杖（Secret Token）：</label>
-        <input type="password" id="cfg-token" placeholder="輸入自訂驗證密碼" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2 text-xs text-white">
+        <label class="block text-xs text-slate-300 mb-1">存取驗證權杖（Secret Token，可留空）：</label>
+        <input type="password" id="cfg-token" placeholder="若新後端已改用帳號 PIN 碼登入可留空" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2 text-xs text-white">
       </div>
       <button id="btn-save-config" type="button" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 rounded-lg text-sm cursor-pointer">
-        儲存設定並同步雲端題庫
+        儲存設定並前往登入
       </button>
     </div>
   </div>
@@ -276,6 +282,72 @@
       </div>
       <button id="btn-capture-report" type="button" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">
         🖼️ 下載戰績圖 (PNG)
+      </button>
+    </div>
+  </div>
+
+  <!-- 多帳號登入 / 註冊視窗 -->
+  <div id="login-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-cyan-500/60 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+      <button type="button" data-close="login-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      <h2 class="text-lg font-bold text-cyan-300 flex items-center gap-2">
+        👤 探險家登入 / 註冊
+      </h2>
+      <p class="text-xs text-slate-400">輸入帳號與 4 碼數字 PIN 碼即可同步個人進度與專屬年級題庫。</p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">帳號（英文或數字）：</label>
+          <input type="text" id="login-user-id" placeholder="例如：Explorer_01 或 kid02" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-cyan-400">
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">4 碼數字 PIN 碼：</label>
+          <input type="password" id="login-pin" maxlength="6" inputmode="numeric" placeholder="預設帳號 Explorer_01 密碼：1234" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-cyan-400">
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">暱稱（新註冊時填寫）：</label>
+          <input type="text" id="login-display-name" placeholder="排行榜顯示名稱，例如：小宇" class="w-full bg-slate-950 border border-sky-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-cyan-400">
+        </div>
+        <label class="flex items-center gap-2 text-slate-300 cursor-pointer pt-1">
+          <input type="checkbox" id="login-auto-register" class="rounded accent-cyan-500">
+          <span>若帳號不存在，自動註冊新帳號（預設：五上）</span>
+        </label>
+      </div>
+
+      <p id="login-error" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-700/60 rounded-lg p-2"></p>
+
+      <div class="flex gap-2 pt-1">
+        <button id="btn-submit-login" type="button" class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer transition">
+          登入並同步題庫
+        </button>
+        <button id="btn-logout" type="button" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2.5 rounded-xl text-xs cursor-pointer">
+          登出
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 週排行榜視窗 -->
+  <div id="leaderboard-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button type="button" data-close="leaderboard-modal" class="close-modal-btn absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      <h2 class="text-lg font-bold text-amber-300 flex items-center gap-2 mb-1">
+        🏆 本週答題排行榜
+      </h2>
+      <p id="lb-week-label" class="text-[11px] text-slate-400 mb-3">統計本週一 00:00 至今的答題數</p>
+
+      <!-- 榜單切換 -->
+      <div class="flex gap-2 mb-3">
+        <button type="button" id="lb-tab-all" class="flex-1 bg-amber-500 text-slate-950 font-bold py-1.5 rounded-lg text-xs cursor-pointer">全年級總榜</button>
+        <button type="button" id="lb-tab-grade" class="flex-1 bg-slate-800 text-slate-300 py-1.5 rounded-lg text-xs cursor-pointer">同年級分榜</button>
+      </div>
+
+      <div id="leaderboard-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+        <p class="text-center text-slate-400 py-6">點擊重新整理載入排行...</p>
+      </div>
+
+      <button id="btn-refresh-lb" type="button" class="w-full mt-4 bg-slate-800 hover:bg-slate-700 text-cyan-200 font-bold py-2 rounded-xl text-xs cursor-pointer transition">
+        🔄 重新整理排行榜
       </button>
     </div>
   </div>
@@ -314,7 +386,7 @@
       { name: "甲龍", size: "md", zone: "land", fishImg: "images_dino/ankylosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "全身覆蓋堅硬的裝甲，尾巴末端還有一顆像鐵鎚一樣的骨錘。" },
       { name: "腫頭龍", size: "md", zone: "land", fishImg: "images_dino/pachycephalosaurus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "頭頂有非常厚實的圓頂骨頭，看起來像戴著一頂安全帽。" },
       { name: "禽龍", size: "md", zone: "land", fishImg: "images_dino/iguanodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦕", desc: "拇指長著尖銳的骨爪，能用後腿站立或四足行走。" },
-      { name: "翼手龍", size: "md", zone: "air",  fishImg: "images_dino/pteranodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦅", desc: "展翅翱翔在史前天空的飛行爬蟲類，擅長在海面俯衝捕魚。" },
+      { name: "翼手龍", size: "md", zone: "air", fishImg: "images_dino/pteranodon.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦅", desc: "展翅翱翔在史前天空的飛行爬蟲類，擅長在海面俯衝捕魚。" },
       { name: "迅猛龍", size: "sm", zone: "land", fishImg: "images_dino/velociraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦖", desc: "體型靈巧且奔跑速度極快，後腳有著鐮刀狀的利爪。" },
       { name: "美頜龍", size: "sm", zone: "land", fishImg: "images_dino/compsognathus.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦎", desc: "體型非常嬌小，跟一隻公雞差不多大，行動非常敏捷。" },
       { name: "竊蛋龍", size: "sm", zone: "land", fishImg: "images_dino/oviraptor.png", sceneImg: "images_dino/bg_dino_forest.jpg", fallbackEmoji: "🦤", desc: "其實是愛護蛋的好爸媽！會用覆蓋羽毛的前肢保護自己的巢。" },
@@ -323,6 +395,37 @@
     ];
 
     let currentTheme = localStorage.getItem("island_site_theme") || "aquarium";
+    let currentUser = JSON.parse(localStorage.getItem("island_current_user") || "null");
+
+    function getProgressKey() {
+      const uid = currentUser ? currentUser.user_id : "guest";
+      return `island_progress_${uid}_${currentTheme}`;
+    }
+
+    function loadLocalProgress() {
+      return JSON.parse(localStorage.getItem(getProgressKey())) || {
+        masteredIds: [],
+        wrongIds: [],
+        equippedUnitIds: []
+      };
+    }
+
+    function saveLocalProgress() {
+      localStorage.setItem(getProgressKey(), JSON.stringify(localProgress));
+    }
+
+    function updateHeaderUserUI() {
+      const nameEl = document.getElementById("header-user-name");
+      const logoutBtn = document.getElementById("btn-logout");
+      if (nameEl) {
+        nameEl.innerText = currentUser
+          ? `${currentUser.display_name} (${currentUser.allowed_grades})`
+          : "未登入";
+      }
+      if (logoutBtn) {
+        logoutBtn.classList.toggle("hidden", !currentUser);
+      }
+    }
 
     function getFishByDisplayIndex(unit, displayIndex) {
       const list = currentTheme === "dino" ? LOCAL_DINO_SPECIES : LOCAL_OCEAN_SPECIES;
@@ -370,7 +473,6 @@
           : "🐠 魚缸裡還沒有魚兒...<br>快完成關卡全部題目，把海洋生物帶回家！";
       }
 
-      // 恐龍島隱藏水底泡泡
       document.querySelectorAll(".bubble").forEach(b => {
         b.style.display = isDino ? "none" : "block";
       });
@@ -403,11 +505,8 @@
     let currentQuestion = null;
     let currentSpeakTarget = "";
     let activeBubbleLabel = null;
-    let localProgress = JSON.parse(localStorage.getItem("island_progress_v2")) || {
-      masteredIds: [],
-      wrongIds: [],
-      equippedUnitIds: []
-    };
+    let localProgress = loadLocalProgress();
+    let currentLbGrade = "ALL";
 
     function extractEnglishForSpeech(text) {
       if (!text) return "";
@@ -459,52 +558,162 @@
           qid = `q_${q.unit_id}_${idx + 1}`;
         }
         seen.add(String(qid));
-        return { ...q, question_id: qid };
+        // 兼容後端回傳 opt_a~opt_d 欄位
+        const opts = q.options || [q.opt_a, q.opt_b, q.opt_c, q.opt_d].filter(v => v !== undefined && v !== null && String(v) !== "");
+        return { ...q, question_id: qid, options: opts };
       });
     }
 
     async function initApp() {
+      updateHeaderUserUI();
+      localProgress = loadLocalProgress();
       const gasUrl = localStorage.getItem("cfg_gas_url");
-      const token = localStorage.getItem("cfg_token");
-      if (gasUrl && token) {
-        try {
-          document.getElementById("sync-status").innerText = "⏳ 正在同步 Google 雲端題庫...";
-          const res = await fetch(`${gasUrl}?action=getData&token=${encodeURIComponent(token)}`);
-          const json = await res.json();
-          if (json.status === "ok" && json.data) {
-            json.data.questions = ensureUniqueQuestionIds(json.data.questions);
-            appData = json.data;
-            if (json.data.progress) {
-              localProgress = json.data.progress;
-              localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
-            }
-            document.getElementById("sync-status").innerText = "✅ 已連線 Google 雲端試算表";
-          } else {
-            document.getElementById("sync-status").innerText = "⚠️ 雲端回應錯誤：" + (json.message || "Token 錯誤");
-          }
-        } catch (e) {
-          document.getElementById("sync-status").innerText = "⚠️ 雲端連線失敗，切換為離線模式";
-        }
+      const savedPin = localStorage.getItem("island_saved_pin");
+
+      if (gasUrl && currentUser && savedPin) {
+        await performLogin(currentUser.user_id, savedPin, "", false, true);
+      } else if (gasUrl && !currentUser) {
+        document.getElementById("sync-status").innerText = "👤 請點選右上角「未登入」登入帳號";
+        showModal("login-modal");
       }
       renderAll();
     }
 
-    async function syncProgressToCloud() {
+    async function performLogin(userId, pinCode, displayName, autoRegister, silent = false) {
       const gasUrl = localStorage.getItem("cfg_gas_url");
-      const token = localStorage.getItem("cfg_token");
-      if (!gasUrl || !token) return;
+      const errEl = document.getElementById("login-error");
+      if (errEl) errEl.classList.add("hidden");
+
+      if (!gasUrl) {
+        if (!silent) {
+          errEl.innerText = "請先點選「🔑 連線設定」填入 Google Apps Script Web App 網址";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      try {
+        document.getElementById("sync-status").innerText = "⏳ 正在登入並同步分級題庫...";
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "login",
+            user_id: userId,
+            pin_code: pinCode,
+            display_name: displayName,
+            auto_register: autoRegister,
+            default_grade: document.getElementById("grade-filter").value || "五上",
+            theme_pref: currentTheme === "dino" ? "dino" : "ocean"
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          if (!silent) {
+            errEl.innerText = json.error || "登入失敗";
+            errEl.classList.remove("hidden");
+          }
+          document.getElementById("sync-status").innerText = "⚠️ " + (json.error || "登入失敗");
+          return;
+        }
+
+        currentUser = json.user;
+        localStorage.setItem("island_current_user", JSON.stringify(currentUser));
+        localStorage.setItem("island_saved_pin", pinCode);
+
+        if (currentUser.theme_pref) {
+          applySiteTheme(currentUser.theme_pref === "dino" ? "dino" : "aquarium");
+        }
+
+        localProgress = {
+          masteredIds: currentUser.mastered_ids || [],
+          wrongIds: currentUser.wrong_ids || [],
+          equippedUnitIds: currentUser.equipped_unit_ids || []
+        };
+        saveLocalProgress();
+
+        appData = {
+          units: json.units || [],
+          questions: ensureUniqueQuestionIds(json.questions || [])
+        };
+
+        updateHeaderUserUI();
+        document.getElementById("sync-status").innerText = `✅ 已登入：${currentUser.display_name}（題庫：${currentUser.allowed_grades}）`;
+        if (!silent) hideModal("login-modal");
+        renderAll();
+      } catch (e) {
+        if (!silent) {
+          errEl.innerText = "連線失敗，請確認網路與 GAS 網址是否正確";
+          errEl.classList.remove("hidden");
+        }
+        document.getElementById("sync-status").innerText = "⚠️ 雲端連線失敗，切換為離線模式";
+      }
+    }
+
+    async function syncProgressToCloud(extra = {}) {
+      const gasUrl = localStorage.getItem("cfg_gas_url");
+      if (!gasUrl || !currentUser) return;
       try {
         await fetch(gasUrl, {
           method: "POST",
           body: JSON.stringify({
-            token: token,
-            user_id: "Explorer_01",
-            masteredIds: localProgress.masteredIds,
-            wrongIds: localProgress.wrongIds,
-            equippedUnitIds: localProgress.equippedUnitIds
+            action: "save",
+            user_id: currentUser.user_id,
+            mastered_ids: localProgress.masteredIds,
+            wrong_ids: localProgress.wrongIds,
+            equipped_unit_ids: localProgress.equippedUnitIds,
+            theme_pref: currentTheme === "dino" ? "dino" : "ocean",
+            grade: extra.grade || (activeUnit ? activeUnit.grade : ""),
+            theme: currentTheme === "dino" ? "dino" : "ocean",
+            unit_id: extra.unit_id !== undefined ? extra.unit_id : (activeUnit ? activeUnit.unit_id : ""),
+            answered_count: extra.answered_count || 0,
+            correct_count: extra.correct_count || 0
           })
         });
-      } catch (e) { console.warn(e); }
+      } catch (e) {
+        console.warn("雲端存檔失敗：", e);
+      }
+    }
+
+    async function fetchLeaderboard(gradeFilter = "ALL") {
+      currentLbGrade = gradeFilter;
+      const gasUrl = localStorage.getItem("cfg_gas_url");
+      const listEl = document.getElementById("leaderboard-list");
+      if (!gasUrl) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 py-6">請先設定雲端連線網址</p>`;
+        return;
+      }
+      listEl.innerHTML = `<p class="text-center text-cyan-300 py-6">⏳ 正在計算本週排行...</p>`;
+      try {
+        const res = await fetch(`${gasUrl}?action=leaderboard&grade=${encodeURIComponent(gradeFilter)}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "查詢失敗");
+
+        document.getElementById("lb-week-label").innerText = `本週統計起始：${json.week_start}（${gradeFilter === "ALL" ? "全年級總榜" : gradeFilter + " 分榜"}）`;
+
+        if (!json.list || json.list.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-slate-400 py-6">本週還沒有人答題，快來搶下第一名！</p>`;
+          return;
+        }
+
+        listEl.innerHTML = json.list.map(item => {
+          const medal = item.rank === 1 ? "🥇" : item.rank === 2 ? "🥈" : item.rank === 3 ? "🥉" : `#${item.rank}`;
+          const isMe = currentUser && item.user_id === currentUser.user_id;
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMe ? "bg-cyan-950/70 border-cyan-500" : "bg-slate-950/70 border-slate-800"}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 text-center font-bold text-amber-300">${medal}</span>
+                <span class="font-bold text-white truncate">${item.display_name}${isMe ? " (你)" : ""}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-cyan-300 font-bold">${item.answered} 題</span>
+                <span class="text-[10px] text-emerald-400 ml-1">答對 ${item.correct}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        listEl.innerHTML = `<p class="text-center text-rose-400 py-6">無法載入排行：${e.message}</p>`;
+      }
     }
 
     function isIdInList(list, id) {
@@ -627,13 +836,11 @@
 
           if (currentTheme === "dino") {
             if (fish.zone === "air") {
-              // 飛行類（翼手龍）：留在上方天空區域飛翔
               fishEl.className = "absolute cursor-pointer select-none active:scale-125 transition-transform fly-anim";
               fishEl.style.top = `${4 + (idx * 7) % 16}%`;
               fishEl.style.left = `${22 + (idx * 15) % 48}%`;
               fishEl.style.zIndex = "5";
             } else {
-              // 陸地恐龍：全部固定在下半部草地行走，越靠前方（bottom 越小）圖層越前面
               const bottomPos = 2 + (idx * 5) % 16;
               const walkClass = idx % 2 === 0 ? "walk-anim" : "walk-anim-fast";
               fishEl.className = `absolute cursor-pointer select-none active:scale-125 transition-transform ${walkClass}`;
@@ -778,8 +985,13 @@
       nextBtn.innerText = remainingCount > 0 ? `➡️ 挑戰下一題（本關還剩 ${remainingCount} 題未精熟）` : `🔄 再隨機複習一題（本關已全數精熟！）`;
       nextBtn.className = remainingCount > 0 ? "flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition" : "flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow text-sm cursor-pointer transition";
       nextActions.classList.remove("hidden");
-      localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
-      syncProgressToCloud();
+      saveLocalProgress();
+      syncProgressToCloud({
+        grade: unit.grade,
+        unit_id: unit.unit_id,
+        answered_count: 1,
+        correct_count: isCorrect ? 1 : 0
+      });
       renderAll();
       if (isCorrect && remainingCount === 0) selectFishInfo(unit, fish);
     }
@@ -789,6 +1001,45 @@
       if (themeSwitcher) {
         themeSwitcher.addEventListener("change", (e) => applySiteTheme(e.target.value));
       }
+
+      document.getElementById("btn-open-login").addEventListener("click", () => showModal("login-modal"));
+      document.getElementById("btn-submit-login").addEventListener("click", () => {
+        const uid = document.getElementById("login-user-id").value.trim();
+        const pin = document.getElementById("login-pin").value.trim();
+        const name = document.getElementById("login-display-name").value.trim();
+        const autoReg = document.getElementById("login-auto-register").checked;
+        if (!uid || !pin) {
+          const errEl = document.getElementById("login-error");
+          errEl.innerText = "請輸入帳號與 PIN 碼";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        performLogin(uid, pin, name, autoReg, false);
+      });
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        localStorage.removeItem("island_current_user");
+        localStorage.removeItem("island_saved_pin");
+        currentUser = null;
+        updateHeaderUserUI();
+        hideModal("login-modal");
+        document.getElementById("sync-status").innerText = "已登出，請重新登入";
+      });
+
+      document.getElementById("btn-open-leaderboard").addEventListener("click", () => {
+        showModal("leaderboard-modal");
+        fetchLeaderboard("ALL");
+      });
+      document.getElementById("btn-refresh-lb").addEventListener("click", () => fetchLeaderboard(currentLbGrade));
+      document.getElementById("lb-tab-all").addEventListener("click", () => {
+        document.getElementById("lb-tab-all").className = "flex-1 bg-amber-500 text-slate-950 font-bold py-1.5 rounded-lg text-xs cursor-pointer";
+        document.getElementById("lb-tab-grade").className = "flex-1 bg-slate-800 text-slate-300 py-1.5 rounded-lg text-xs cursor-pointer";
+        fetchLeaderboard("ALL");
+      });
+      document.getElementById("lb-tab-grade").addEventListener("click", () => {
+        document.getElementById("lb-tab-grade").className = "flex-1 bg-amber-500 text-slate-950 font-bold py-1.5 rounded-lg text-xs cursor-pointer";
+        document.getElementById("lb-tab-all").className = "flex-1 bg-slate-800 text-slate-300 py-1.5 rounded-lg text-xs cursor-pointer";
+        fetchLeaderboard(document.getElementById("grade-filter").value);
+      });
 
       document.getElementById("btn-open-config").addEventListener("click", () => {
         document.getElementById("cfg-gas-url").value = localStorage.getItem("cfg_gas_url") || "";
@@ -810,7 +1061,7 @@
         const unitQIds = (appData.questions || []).filter(q => String(q.unit_id) === String(activeUnit.unit_id)).map(q => String(q.question_id));
         localProgress.masteredIds = localProgress.masteredIds.filter(id => !unitQIds.includes(String(id)));
         localProgress.wrongIds = localProgress.wrongIds.filter(id => !unitQIds.includes(String(id)));
-        localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+        saveLocalProgress();
         syncProgressToCloud();
         renderAll();
         startUnitQuiz(activeUnit, activeFish);
@@ -818,7 +1069,7 @@
       document.getElementById("btn-reset-all").addEventListener("click", () => {
         if (!confirm("確定要清空所有生物與全部答題紀錄，從零開始重新挑戰嗎？")) return;
         localProgress = { masteredIds: [], wrongIds: [], equippedUnitIds: [] };
-        localStorage.setItem("island_progress_v2", JSON.stringify(localProgress));
+        saveLocalProgress();
         syncProgressToCloud();
         renderAll();
       });
