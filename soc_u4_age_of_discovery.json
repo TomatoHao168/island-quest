@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0.0",
+  "storyId": "soc_u4_age_of_discovery",
+  "theme": "dino",
+  "title": "時空島大探險：大航海時代的臺灣（完整複習版）",
+  "updatedAt": "2026-12-23T23:34:00+08:00",
+  "assetsBaseUrl": "images_story/",
+  "scenes": [
+    {
+      "sceneId": "s01_dutch_spanish_harbor",
+      "background": {
+        "image": "bg_soc_u4_dutch_harbor.jpg",
+        "alt": "十七世紀大航海時代的臺灣港口，紅磚熱蘭遮城旁停泊著帆船，碼頭堆放鹿皮與蔗糖桶",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "curious",
+          "position": {
+            "x": 18,
+            "y": 48,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d01",
+          "speakerId": "dr_owl",
+          "text": "歡迎來到大航海時代的臺灣港口！17世紀時，荷蘭與西班牙先後來到臺灣，讓這座島嶼站上國際貿易的舞台！",
+          "typewriterSpeedMs": 28,
+          "next": "d02"
+        },
+        {
+          "id": "d02",
+          "speakerId": "dr_owl",
+          "text": "先點擊場景中發光的「熱蘭遮城與貿易碼頭」及「鹿皮與紅毛地名」探索熱區，看看荷西時期留下了哪些影響吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        },
+        {
+          "id": "d03",
+          "speakerId": "dr_owl",
+          "text": "沒錯！荷蘭人為了出口鹿皮、蔗糖與稻米，不只引進耕牛和招募漢人開墾，還推動基督教與「新港文書」來傳教喔！",
+          "typewriterSpeedMs": 28,
+          "next": "d04"
+        },
+        {
+          "id": "d04",
+          "speakerId": "dr_owl",
+          "text": "現在試著拖曳下方的「臺灣貿易時期演進」滑桿，比較荷西時期與鄭氏時期的變化吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_dutch_spanish",
+          "type": "explore",
+          "label": "荷蘭與西班牙時期（4-1 / 4-2）",
+          "targetArea": {
+            "x": 38,
+            "y": 32,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【荷蘭時期】佔領南部，建熱蘭遮城（安平古堡）與普羅民遮城（赤崁樓），出口鹿皮、蔗糖與稻米，用羅馬字拼寫西拉雅語成為「新港文書」。【西班牙時期】佔領北部（雞籠、滬尾），建聖薩爾瓦多城與聖多明哥城（紅毛城前身），傳播天主教，後被荷蘭人趕走。",
+          "unlockNext": "d03"
+        },
+        {
+          "id": "int_explore_deer_names",
+          "type": "explore",
+          "label": "梅花鹿保育與「紅毛」地名（4-3）",
+          "targetArea": {
+            "x": 65,
+            "y": 50,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【生態影響】荷蘭時期大量出口梅花鹿皮，導致野生梅花鹿急劇減少，後來透過保育才逐漸復育。【文化與地名】漢人稱荷蘭人為「紅毛」，留下「紅毛城、紅毛港、紅毛土（水泥）、紅毛番（番仔火）」等名稱；荷蘭人引進耕牛、豌豆、番茄、番石榴等農作物與牲畜。",
+          "unlockNext": "d04"
+        },
+        {
+          "id": "int_var_era_u4",
+          "type": "variable",
+          "label": "切換大航海時代勢力演進",
+          "variableKey": "eraU4",
+          "control": "slider",
+          "min": 1,
+          "max": 3,
+          "defaultValue": 1,
+          "effects": {
+            "1": {
+              "rateLabel": "荷蘭與西班牙對峙：南荷（熱蘭遮城）＋北西（聖薩爾瓦多城、聖多明哥城），積極進行轉口貿易",
+              "overlayOpacity": 0.18
+            },
+            "2": {
+              "rateLabel": "荷蘭獨佔時期：趕走西班牙，招募漢人開墾種蔗糖稻米，大量獵捕梅花鹿出口鹿皮",
+              "overlayOpacity": 0.1
+            },
+            "3": {
+              "rateLabel": "鄭氏政權時期：鄭成功趕走荷蘭人，實施「軍屯制度」開墾糧食，並由陳永華推動孔廟文教！",
+              "overlayOpacity": 0.04
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sceneId": "s02_zheng_regime",
+      "background": {
+        "image": "bg_soc_u4_zheng_academy.jpg",
+        "alt": "十七世紀鄭氏時期的聚落，紅瓦孔廟書院旁有整齊的稻田與農舍",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "happy",
+          "position": {
+            "x": 20,
+            "y": 50,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d05",
+          "speakerId": "dr_owl",
+          "text": "接著我們來到鄭氏時期的書院與屯田聚落！鄭成功趕走荷蘭人後，在臺灣建立第一個漢人政權。",
+          "typewriterSpeedMs": 28,
+          "next": "d06"
+        },
+        {
+          "id": "d06",
+          "speakerId": "dr_owl",
+          "text": "先點擊「屯田與地名由來」熱區，再挑戰用關鍵詞重述單元 4 的重點吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_zheng_edu",
+          "type": "explore",
+          "label": "軍屯開墾與陳永華文教（4-3）",
+          "targetArea": {
+            "x": 42,
+            "y": 38,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【軍屯制度】鄭成功為了解決糧食問題，讓軍隊「亦兵亦農」開墾荒地，留下「林鳳營、左營、前鎮、新營」等地名。【文教發展】輔佐鄭經的「陳永華」建議興建臺灣第一座孔廟（臺南孔廟，稱全臺首學）並設立學校、舉行科舉，也教導漢人改善晒鹽技術。",
+          "unlockNext": "d06"
+        },
+        {
+          "id": "int_retell_soc_u4",
+          "type": "keyword_retell",
+          "label": "用關鍵詞重述社會單元4重點",
+          "requiredKeywords": [
+            "熱蘭遮城",
+            "新港文書",
+            "屯田",
+            "陳永華"
+          ],
+          "prompt": "請用自己的話說明：荷蘭人在臺灣做了哪些事？鄭氏時期如何解決糧食問題與推動教育？",
+          "hint": "試著把「熱蘭遮城」、「新港文書」、「屯田」與「陳永華」這四個關鍵詞串在一起說說看。"
+        }
+      ]
+    }
+  ]
+}

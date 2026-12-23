@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "1.0.0",
+  "storyId": "soc_u3_taiwan_roots",
+  "theme": "dino",
+  "title": "時空島大探險：尋找臺灣的根源（完整複習版）",
+  "updatedAt": "2026-12-23T23:34:00+08:00",
+  "assetsBaseUrl": "images_story/",
+  "scenes": [
+    {
+      "sceneId": "s01_prehistoric_taiwan",
+      "background": {
+        "image": "bg_soc_u3_prehistoric.jpg",
+        "alt": "史前臺灣的考古遺址與濱海岩洞、石板聚落與平原河口",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "curious",
+          "position": {
+            "x": 18,
+            "y": 48,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d01",
+          "speakerId": "dr_owl",
+          "text": "歡迎來到「尋找臺灣的根源」時空複習任務！今天我們要從尚未出現文字的「史前時代」，一路探索到原住民族與環境共存的智慧！",
+          "typewriterSpeedMs": 28,
+          "next": "d02"
+        },
+        {
+          "id": "d02",
+          "speakerId": "dr_owl",
+          "text": "臺灣至今已發現兩千多處考古遺址。先點擊場景中發光的「八仙洞與卑南遺址」及「十三行遺址與島內外交流」探索熱區吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        },
+        {
+          "id": "d03",
+          "speakerId": "dr_owl",
+          "text": "太棒了！舊石器時代的八仙洞原本在海邊，因為板塊推擠被抬高；新石器時代的卑南遺址則已出現聚落與精美的「人獸形玉質耳飾」！",
+          "typewriterSpeedMs": 28,
+          "next": "d04"
+        },
+        {
+          "id": "d04",
+          "speakerId": "dr_owl",
+          "text": "接著拖曳下方的「史前時代演進」滑桿，比較舊石器、新石器到金屬器時代的器物與生活技能吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_stone_age",
+          "type": "explore",
+          "label": "舊石器與新石器遺址（3-1）",
+          "targetArea": {
+            "x": 38,
+            "y": 32,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【3-1 舊石器時代】約50000年前，代表：臺東縣長濱鄉「八仙洞遺址」（濱海天然岩洞，因板塊推擠被推到較高處）。技能：用火烤食物與照明取暖、採集狩獵捕魚、打製石器。【新石器時代】約7000年前，代表：臺東縣臺東市「卑南遺址」（石頭堆疊建築遺跡，已出現聚落）。技能：農耕與畜養動物（定居）、磨製石器、製作陶器、玉飾（如人獸形玉質耳飾）。",
+          "unlockNext": "d03"
+        },
+        {
+          "id": "int_explore_metal_trade",
+          "type": "explore",
+          "label": "金屬器與島內外交流（3-1）",
+          "targetArea": {
+            "x": 65,
+            "y": 48,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【3-1 金屬器時代】代表：新北市八里區「十三行遺址」（觀音山與淡水河交界平原）。文物：鐵鋤、鐵刀、鐵渣（推測有煉鐵技術）、人面陶罐（墓葬出土，應為宗教用途）、人形與豬形陶偶。【島內外交流】許多遺址玉器原料來自花蓮縣壽豐鄉「豐田」，東南亞也有豐田玉飾；十三行人用獸皮和陶器換取玻璃與瑪瑙飾品。",
+          "unlockNext": "d04"
+        },
+        {
+          "id": "int_var_era",
+          "type": "variable",
+          "label": "切換史前時代演進（器物與技能）",
+          "variableKey": "eraStage",
+          "control": "slider",
+          "min": 1,
+          "max": 3,
+          "defaultValue": 1,
+          "effects": {
+            "1": {
+              "rateLabel": "舊石器時代（八仙洞）：打製石器｜用火、採集、漁獵（時間最久遠，埋在最深的地層中）",
+              "overlayOpacity": 0.22
+            },
+            "2": {
+              "rateLabel": "新石器時代（卑南遺址）：打製＋磨製石器、製作陶器｜用火、採集、漁獵、農耕、畜養動物",
+              "overlayOpacity": 0.12
+            },
+            "3": {
+              "rateLabel": "金屬器時代（十三行遺址）：石器＋陶器＋製作鐵器｜加上「對外貿易」交流。結論：愈靠近現代，生活技能愈多且具延續性！",
+              "overlayOpacity": 0.05
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sceneId": "s02_indigenous_wisdom",
+      "background": {
+        "image": "bg_soc_u3_indigenous.jpg",
+        "alt": "臺灣原住民族與環境共存的森林與溼地觀察站",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "happy",
+          "position": {
+            "x": 20,
+            "y": 50,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d05",
+          "speakerId": "dr_owl",
+          "text": "接著來到第二關！這裡記錄了「原住民族的分布與文化變遷」，以及他們與自然共存的智慧！",
+          "typewriterSpeedMs": 28,
+          "next": "d06"
+        },
+        {
+          "id": "d06",
+          "speakerId": "dr_owl",
+          "text": "先點擊「原住民族分布與正名」熱區，再點擊「生態智慧（鬼湖與巴拉告）」探索熱區，最後完成關鍵詞重述！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_indigenous",
+          "type": "explore",
+          "label": "原住民族分布與正名（3-2）",
+          "targetArea": {
+            "x": 42,
+            "y": 35,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【過去分布】平埔族群住西部平原或丘陵，十七世紀以來較早接觸漢人、語言文化受影響（捕獵鹿做衣、部分種水稻）；其他族群住山地、東部平原或離島，保留較多傳統語言文化。【現代正名】40多年前各方爭取下正式使用「原住民族」，政府訂「8/1」為原住民族日。目前政府認定的原住民族共有16族。",
+          "unlockNext": "d06"
+        },
+        {
+          "id": "int_mag_wisdom",
+          "type": "magnifier",
+          "label": "放大鏡檢視原住民族智慧（3-2）",
+          "image": "bg_soc_u3_indigenous.jpg",
+          "zoom": 2.0,
+          "hotspots": [
+            {
+              "x": 40,
+              "y": 42,
+              "note": "【魯凱族鬼湖傳說】巴冷與阿達里歐（百步蛇神）的故事，演變為不能在湖邊捕獵與喧嘩的禁忌，讓鬼湖至今保有乾淨水源與珍貴山林，展現尊重萬物的精神。"
+            },
+            {
+              "x": 66,
+              "y": 54,
+              "note": "【適度捕獵與生態永續】花蓮縣光復鄉馬太鞍溼地的阿美族用竹子與樹木打造魚屋「巴拉告」，讓魚蝦繁衍長大再食用；賽德克族規定只能在自己獵區狩獵，且春夏繁殖季禁止狩獵。"
+            }
+          ]
+        },
+        {
+          "id": "int_retell_soc_u3",
+          "type": "keyword_retell",
+          "label": "用關鍵詞重述社會單元3重點",
+          "requiredKeywords": [
+            "史前時代",
+            "十三行",
+            "原住民族日",
+            "巴拉告"
+          ],
+          "prompt": "請用自己的話說明：史前三個時代的演進特色是什麼？政府訂哪一天為原住民族日？阿美族如何與自然共存？",
+          "hint": "試著把「史前時代」、「十三行」、「原住民族日」與「巴拉告」這四個關鍵詞串在一起說說看。"
+        }
+      ]
+    }
+  ]
+}
