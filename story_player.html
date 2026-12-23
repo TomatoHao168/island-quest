@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>時空島｜多模態故事播放器</title>
+  <style>
+    :root {
+      --bg-base: #020617;
+      --bg-panel: rgba(8, 47, 73, 0.78);
+      --border-main: rgba(56, 189, 248, 0.38);
+      --accent: #22d3ee;
+      --accent-hover: #06b6d4;
+      --text-main: #f8fafc;
+      --text-sub: #bae6fd;
+      --bubble-bg: rgba(15, 23, 42, 0.92);
+      --stage-grad-a: #082f49;
+      --stage-grad-b: #0f172a;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+    }
+    body.theme-dino {
+      --bg-base: #14120c;
+      --bg-panel: rgba(69, 26, 3, 0.78);
+      --border-main: rgba(245, 158, 11, 0.42);
+      --accent: #fbbf24;
+      --accent-hover: #f59e0b;
+      --text-sub: #fde68a;
+      --stage-grad-a: #451a03;
+      --stage-grad-b: #1c1917;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: radial-gradient(ellipse at top, var(--stage-grad-a), var(--bg-base) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      user-select: none;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #020617;
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    #sync-status {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-main);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      padding: 8px 12px;
+      outline: none;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button:hover { background: rgba(30, 41, 59, 0.95); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #020617;
+      border-color: transparent;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    .loader-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .loader-bar input[type="text"] {
+      flex: 1 1 240px;
+      min-width: 180px;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 380px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--border-main);
+      background: linear-gradient(180deg, var(--stage-grad-a) 0%, var(--stage-grad-b) 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .bg-layer, .overlay-layer, .ambient-layer, .npc-layer, .interaction-layer {
+      position: absolute;
+      inset: 0;
+    }
+    .bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bg-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 2px;
+      pointer-events: none;
+    }
+    .overlay-layer {
+      background: #451a03;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 2;
+    }
+    .ambient-layer { pointer-events: none; overflow: hidden; z-index: 3; }
+    .bubble {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), rgba(34,211,238,0.18));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      animation: float-bubble 7s infinite ease-in;
+    }
+    .npc-sprite {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .npc-sprite img {
+      max-width: 150px;
+      max-height: 150px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.45));
+    }
+    .npc-fallback-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: rgba(14, 116, 144, 0.85);
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .npc-name-tag {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border-main);
+      color: var(--text-sub);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .interaction-layer { z-index: 8; pointer-events: none; }
+    .explore-hotspot {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      background: rgba(34, 211, 238, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      animation: hotspot-pulse 2s ease-in-out infinite;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .explore-hotspot:hover {
+      background: rgba(34, 211, 238, 0.28);
+      transform: scale(1.03);
+    }
+    .explore-hotspot.done {
+      border-style: solid;
+      border-color: var(--ok);
+      background: rgba(74, 222, 128, 0.18);
+      animation: none;
+    }
+    .explore-label {
+      background: rgba(2, 6, 23, 0.88);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .widget-dock {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .widget-dock:empty { display: none; }
+    .widget-card {
+      flex: 1 1 260px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .widget-card h3 {
+      font-size: 0.92rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .widget-status {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-sub);
+    }
+    .widget-status.done {
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--ok);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .slider-val {
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+      color: var(--accent);
+    }
+    .slider-effect-text {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .dialogue-box {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 12;
+      background: var(--bubble-bg);
+      border: 2px solid var(--border-main);
+      border-radius: 18px;
+      padding: 14px 18px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .speaker-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .dialogue-hint {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    #dialogue-text {
+      font-size: 1rem;
+      line-height: 1.55;
+      min-height: 2.6em;
+      color: var(--text-main);
+    }
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-main);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+    .scene-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: #0f172a;
+      border: 2px solid var(--border-main);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .modal-card p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+    .mag-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-main);
+      background: radial-gradient(circle at 40% 45%, #3f2e21 0%, #1c140e 70%);
+    }
+    .mag-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mag-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.9);
+      color: #020617;
+      border: 2px solid #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.3);
+    }
+    .mag-note-box {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-main);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      min-height: 46px;
+      color: var(--text-sub);
+    }
+    .kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kw-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #cbd5e1;
+    }
+    .kw-chip.hit {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    textarea#retell-input {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .history-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .history-item strong { color: var(--accent); }
+    @keyframes swim {
+      0% { transform: translate(-50%, -50%) translateX(-10px) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateX(14px) translateY(-8px); }
+      100% { transform: translate(-50%, -50%) translateX(-10px) translateY(0px); }
+    }
+    @keyframes fly {
+      0%, 100% { transform: translate(-50%, -50%) translateX(-14px) translateY(-6px); }
+      50% { transform: translate(-50%, -50%) translateX(14px) translateY(6px); }
+    }
+    @keyframes float-bubble {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      35% { opacity: 0.7; }
+      100% { transform: translateY(-460px) scale(1.2); opacity: 0; }
+    }
+    @keyframes hotspot-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(34, 211, 238, 0); }
+    }
+    .swim-anim { animation: swim 6.5s ease-in-out infinite; }
+    .fly-anim { animation: fly 5s ease-in-out infinite; }
+    @media (max-width: 640px) {
+      .stage-wrap { min-height: 420px; }
+      #dialogue-text { font-size: 0.92rem; }
+      .npc-fallback-avatar { width: 72px; height: 72px; font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>
+          <span id="story-title">時空島｜故事播放器</span>
+          <span class="badge">純內嵌版</span>
+        </h1>
+        <p id="sync-status">支援網址參數自動載入（?story=xxx.json）與本機離線展示劇本</p>
+      </div>
+      <div class="controls">
+        <a href="index.html" style="text-decoration:none;padding:8px 12px;border-radius:12px;border:1px solid var(--border-main);background:rgba(15,23,42,0.9);color:var(--text-main);font-size:0.85rem;font-weight:600;">🏠 返回主島</a>
+        <select id="theme-switcher" aria-label="切換主題">
+          <option value="aquarium">時空水族島</option>
+          <option value="dino">時空恐龍島</option>
+        </select>
+        <button id="btn-history" type="button">對話回顧</button>
+        <button id="btn-restart" type="button">重新播放</button>
+      </div>
+    </header>
+
+    <section class="loader-bar" aria-label="劇本載入列">
+      <input id="story-url-input" type="text" placeholder="貼上雲端劇本 JSON 端點（選填）">
+      <button id="btn-load-cloud" class="primary" type="button">載入雲端劇本</button>
+      <label for="file-input" style="cursor:pointer;padding:8px 12px;border-radius:12px;border:1px solid var(--border-main);background:rgba(15,23,42,0.9);font-size:0.85rem;font-weight:600;">
+        本機 JSON
+      </label>
+      <input id="file-input" type="file" accept=".json" style="display:none">
+    </section>
+
+    <main class="stage-wrap" id="stage">
+      <div class="bg-layer" id="bg-layer"></div>
+      <div class="overlay-layer" id="overlay-layer"></div>
+      <div class="ambient-layer" id="ambient-layer"></div>
+      <div class="npc-layer" id="npc-layer"></div>
+      <div class="interaction-layer" id="interaction-layer"></div>
+
+      <div class="dialogue-box" id="dialogue-box" role="button" tabindex="0" aria-label="對話氣泡，點擊繼續">
+        <div class="dialogue-header">
+          <span class="speaker-name" id="speaker-name">貓頭鷹博士</span>
+          <span class="dialogue-hint" id="dialogue-hint">點擊顯示全文或下一句</span>
+        </div>
+        <div id="dialogue-text"></div>
+      </div>
+    </main>
+
+    <section class="widget-dock" id="widget-dock" aria-label="互動操作面板"></section>
+
+    <footer class="status-strip">
+      <div class="scene-nav">
+        <button id="btn-prev-scene" type="button">◀ 上一場景</button>
+        <span id="scene-info">場景：1 / 1</span>
+        <button id="btn-next-scene" type="button">下一場景 ▶</button>
+      </div>
+      <span id="progress-info">互動進度：0 / 0</span>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="clue-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="clue-title">探索發現！</h2>
+      <p id="clue-body"></p>
+      <button id="btn-close-clue" class="primary" type="button">收下線索</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mag-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="mag-title">放大鏡觀察</h2>
+      <div class="mag-stage" id="mag-stage"></div>
+      <div class="mag-note-box" id="mag-note-box">點擊圖上的編號熱點查看細節觀察。</div>
+      <button id="btn-close-mag" class="primary" type="button">完成觀察</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="retell-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="retell-title">關鍵詞重述挑戰</h2>
+      <p id="retell-prompt"></p>
+      <div class="kw-list" id="retell-keywords"></div>
+      <textarea id="retell-input" placeholder="請輸入你的說明..."></textarea>
+      <div id="retell-feedback" style="font-size:0.84rem;color:var(--warn);"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btn-close-retell" type="button">關閉</button>
+        <button id="btn-check-retell" class="primary" type="button">確認送出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="history-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>對話歷史紀錄</h2>
+      <div class="history-list" id="history-list"></div>
+      <button id="btn-close-history" class="primary" type="button">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    const DEMO_STORY = {
+      schemaVersion: "1.0.0",
+      storyId: "aq_unit03_salt_crystal",
+      theme: "aquarium",
+      title: "海鹽結晶曬場的秘密",
+      updatedAt: "2026-12-23T08:00:00+08:00",
+      assetsBaseUrl: "images/",
+      scenes: [
+        {
+          sceneId: "s01_beach",
+          background: {
+            image: "bg_salt_field.webp",
+            alt: "陽光照射下的海鹽結晶曬場",
+            fit: "cover",
+            ambientEffect: "bubble"
+          },
+          npcs: [
+            {
+              npcId: "dr_clownfish",
+              name: "小丑魚博士",
+              sprite: "clownfish.png",
+              fallbackEmoji: "🐠",
+              expression: "curious",
+              position: { x: 20, y: 50, scale: 1.0 },
+              animation: "swim-anim"
+            }
+          ],
+          dialogues: [
+            {
+              id: "d01",
+              speakerId: "dr_clownfish",
+              text: "歡迎來到海鹽結晶曬場！先點擊場景中發光的「結晶池」熱區進行探索吧。",
+              typewriterSpeedMs: 30,
+              next: "d02"
+            },
+            {
+              id: "d02",
+              speakerId: "dr_clownfish",
+              text: "太棒了！你已經發現水份蒸發後，白色的鹽粒會留在池底。",
+              typewriterSpeedMs: 28,
+              next: null
+            }
+          ],
+          interactions: [
+            {
+              id: "int_explore_pan",
+              type: "explore",
+              label: "點擊觀察結晶池",
+              targetArea: { x: 48, y: 36, w: 22, h: 20 },
+              rewardClue: "陽光照射使水份蒸發，原本溶解在海水中的鹽分會逐漸析出，變成白色立方體結晶。",
+              unlockNext: "d02"
+            }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      story: null,
+      sceneIndex: 0,
+      dialogueId: null,
+      typingTimer: null,
+      isTyping: false,
+      fullText: "",
+      completedIds: new Set(),
+      variableValues: {},
+      history: [],
+      activeRetell: null
+    };
+
+    const el = {
+      title: document.getElementById("story-title"),
+      syncStatus: document.getElementById("sync-status"),
+      themeSwitcher: document.getElementById("theme-switcher"),
+      urlInput: document.getElementById("story-url-input"),
+      btnLoadCloud: document.getElementById("btn-load-cloud"),
+      fileInput: document.getElementById("file-input"),
+      btnHistory: document.getElementById("btn-history"),
+      btnRestart: document.getElementById("btn-restart"),
+      btnPrevScene: document.getElementById("btn-prev-scene"),
+      btnNextScene: document.getElementById("btn-next-scene"),
+      bgLayer: document.getElementById("bg-layer"),
+      overlayLayer: document.getElementById("overlay-layer"),
+      ambientLayer: document.getElementById("ambient-layer"),
+      npcLayer: document.getElementById("npc-layer"),
+      interactionLayer: document.getElementById("interaction-layer"),
+      widgetDock: document.getElementById("widget-dock"),
+      dialogueBox: document.getElementById("dialogue-box"),
+      speakerName: document.getElementById("speaker-name"),
+      dialogueText: document.getElementById("dialogue-text"),
+      dialogueHint: document.getElementById("dialogue-hint"),
+      sceneInfo: document.getElementById("scene-info"),
+      progressInfo: document.getElementById("progress-info"),
+      clueModal: document.getElementById("clue-modal"),
+      clueTitle: document.getElementById("clue-title"),
+      clueBody: document.getElementById("clue-body"),
+      btnCloseClue: document.getElementById("btn-close-clue"),
+      magModal: document.getElementById("mag-modal"),
+      magTitle: document.getElementById("mag-title"),
+      magStage: document.getElementById("mag-stage"),
+      magNoteBox: document.getElementById("mag-note-box"),
+      btnCloseMag: document.getElementById("btn-close-mag"),
+      retellModal: document.getElementById("retell-modal"),
+      retellTitle: document.getElementById("retell-title"),
+      retellPrompt: document.getElementById("retell-prompt"),
+      retellKeywords: document.getElementById("retell-keywords"),
+      retellInput: document.getElementById("retell-input"),
+      retellFeedback: document.getElementById("retell-feedback"),
+      btnCloseRetell: document.getElementById("btn-close-retell"),
+      btnCheckRetell: document.getElementById("btn-check-retell"),
+      historyModal: document.getElementById("history-modal"),
+      historyList: document.getElementById("history-list"),
+      btnCloseHistory: document.getElementById("btn-close-history")
+    };
+
+    const StoryParser = {
+      validate(raw) {
+        if (!raw || typeof raw !== "object") throw new Error("劇本格式無效：非 JSON 物件");
+        if (!raw.schemaVersion || !raw.storyId) throw new Error("缺少必要欄位：schemaVersion 或 storyId");
+        if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) throw new Error("scenes 必須為非空陣列");
+        const ids = new Set();
+        raw.scenes.forEach((s) => {
+          if (!s.sceneId || ids.has(s.sceneId)) throw new Error("sceneId 缺漏或重複：" + s.sceneId);
+          ids.add(s.sceneId);
+        });
+        return raw;
+      },
+      resolveAsset(base, file) {
+        if (!file) return "";
+        if (/^(data:|blob:|\/)/.test(file)) return file;
+        return (base || "") + file;
+      }
+    };
+
+    function pickNearestEffect(effects, value) {
+      if (!effects) return null;
+      if (effects[String(value)]) return effects[String(value)];
+      const keys = Object.keys(effects).map(Number).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);
+      if (keys.length === 0) return null;
+      let chosen = keys[0];
+      for (const k of keys) {
+        if (k <= value) chosen = k;
+      }
+      return effects[String(chosen)];
+    }
+
+    const INTERACTION_HANDLERS = {
+      explore(item, stageContainer) {
+        const node = document.createElement("button");
+        node.type = "button";
+        const isDone = state.completedIds.has(item.id);
+        node.className = "explore-hotspot" + (isDone ? " done" : "");
+        const area = item.targetArea || { x: 40, y: 40, w: 20, h: 16 };
+        node.style.left = area.x + "%";
+        node.style.top = area.y + "%";
+        node.style.width = area.w + "%";
+        node.style.height = area.h + "%";
+
+        const label = document.createElement("span");
+        label.className = "explore-label";
+        label.textContent = isDone ? "已探索：" + item.label : item.label;
+        node.appendChild(label);
+
+        node.addEventListener("click", () => {
+          state.completedIds.add(item.id);
+          node.classList.add("done");
+          label.textContent = "已探索：" + item.label;
+          updateProgress();
+          el.clueTitle.textContent = "探索發現：" + item.label;
+          el.clueBody.textContent = item.rewardClue || "發現了新線索！";
+          el.clueModal.classList.add("open");
+          if (item.unlockNext) {
+            state.dialogueId = item.unlockNext;
+            renderDialogue();
+          }
+        });
+        stageContainer.appendChild(node);
+      },
+
+      variable(item, _stageContainer, dockContainer) {
+        const min = Number(item.min ?? 1);
+        const max = Number(item.max ?? 5);
+        const current = state.variableValues[item.id] ?? Number(item.defaultValue ?? min);
+
+        const card = document.createElement("div");
+        card.className = "widget-card";
+        card.innerHTML = `<h3><span>${item.label || "變因調整"}</span><span class="widget-status ${state.completedIds.has(item.id) ? "done" : ""}">${state.completedIds.has(item.id) ? "已測試" : "拖曳調整"}</span></h3>`;
+
+        const row = document.createElement("div");
+        row.className = "slider-row";
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = String(min);
+        slider.max = String(max);
+        slider.step = "1";
+        slider.value = String(current);
+        const valSpan = document.createElement("span");
+        valSpan.className = "slider-val";
+        valSpan.textContent = String(current);
+        row.appendChild(slider);
+        row.appendChild(valSpan);
+
+        const effectBox = document.createElement("div");
+        effectBox.className = "slider-effect-text";
+
+        const applyEffect = (v) => {
+          valSpan.textContent = String(v);
+          const eff = pickNearestEffect(item.effects, v);
+          if (eff) {
+            effectBox.textContent = eff.rateLabel || "";
+            if (typeof eff.overlayOpacity === "number") {
+              el.overlayLayer.style.opacity = String(eff.overlayOpacity);
+            }
+          }
+        };
+        applyEffect(current);
+
+        slider.addEventListener("input", () => {
+          const v = Number(slider.value);
+          state.variableValues[item.id] = v;
+          state.completedIds.add(item.id);
+          const st = card.querySelector(".widget-status");
+          if (st) { st.textContent = "已測試"; st.classList.add("done"); }
+          applyEffect(v);
+          updateProgress();
+        });
+
+        card.appendChild(row);
+        card.appendChild(effectBox);
+        dockContainer.appendChild(card);
+      },
+
+      magnifier(item, _stageContainer, dockContainer) {
+        const card = document.createElement("div");
+        card.className = "widget-card";
+        const isDone = state.completedIds.has(item.id);
+        card.innerHTML = `<h3><span>${item.label || "放大鏡觀察"}</span><span class="widget-status ${isDone ? "done" : ""}">${isDone ? "已觀察" : "待觀察"}</span></h3>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "primary";
+        btn.textContent = "開啟放大鏡檢視";
+        btn.addEventListener("click", () => {
+          el.magTitle.textContent = item.label || "放大鏡觀察";
+          el.magStage.innerHTML = "";
+          el.magNoteBox.textContent = "點擊圖上的編號熱點查看細節觀察。";
+          if (item.image) {
+            const img = document.createElement("img");
+            img.src = StoryParser.resolveAsset(state.story.assetsBaseUrl, item.image);
+            img.alt = item.label || "";
+            img.onerror = () => { img.style.display = "none"; };
+            el.magStage.appendChild(img);
+          }
+          (item.hotspots || []).forEach((hs, idx) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "mag-hotspot";
+            dot.style.left = hs.x + "%";
+            dot.style.top = hs.y + "%";
+            dot.textContent = String(idx + 1);
+            dot.addEventListener("click", () => {
+              el.magNoteBox.textContent = `觀察點 ${idx + 1}：${hs.note || ""}`;
+            });
+            el.magStage.appendChild(dot);
+          });
+          state.completedIds.add(item.id);
+          const st = card.querySelector(".widget-status");
+          if (st) { st.textContent = "已觀察"; st.classList.add("done"); }
+          updateProgress();
+          el.magModal.classList.add("open");
+        });
+        card.appendChild(btn);
+        dockContainer.appendChild(card);
+      },
+
+      keyword_retell(item, _stageContainer, dockContainer) {
+        const card = document.createElement("div");
+        card.className = "widget-card";
+        const isDone = state.completedIds.has(item.id);
+        card.innerHTML = `<h3><span>${item.label || "關鍵詞重述"}</span><span class="widget-status ${isDone ? "done" : ""}">${isDone ? "已完成" : "待挑戰"}</span></h3>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "primary";
+        btn.textContent = "開始重述挑戰";
+        btn.addEventListener("click", () => {
+          state.activeRetell = { item, card };
+          el.retellTitle.textContent = item.label || "關鍵詞重述挑戰";
+          el.retellPrompt.textContent = item.prompt || "";
+          el.retellInput.value = "";
+          el.retellFeedback.textContent = item.hint ? "提示：" + item.hint : "";
+          el.retellFeedback.style.color = "var(--text-sub)";
+          renderRetellKeywords(item.requiredKeywords || [], "");
+          el.retellModal.classList.add("open");
+        });
+        card.appendChild(btn);
+        dockContainer.appendChild(card);
+      }
+    };
+
+    function renderRetellKeywords(keywords, text) {
+      el.retellKeywords.innerHTML = "";
+      keywords.forEach((kw) => {
+        const chip = document.createElement("span");
+        chip.className = "kw-chip" + (text.includes(kw) ? " hit" : "");
+        chip.textContent = (text.includes(kw) ? "✓ " : "") + kw;
+        el.retellKeywords.appendChild(chip);
+      });
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("theme-dino", theme === "dino");
+      el.themeSwitcher.value = theme === "dino" ? "dino" : "aquarium";
+    }
+
+    function renderAmbient(effect) {
+      el.ambientLayer.innerHTML = "";
+      if (effect !== "bubble") return;
+      for (let i = 0; i < 10; i++) {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        const size = 8 + (i % 4) * 6;
+        b.style.width = size + "px";
+        b.style.height = size + "px";
+        b.style.left = (8 + i * 9) + "%";
+        b.style.animationDelay = (i * 0.65) + "s";
+        b.style.animationDuration = (5.5 + (i % 3) * 1.4) + "s";
+        el.ambientLayer.appendChild(b);
+      }
+    }
+
+    function renderScene() {
+      const scenes = state.story.scenes;
+      const scene = scenes[state.sceneIndex];
+      if (!scene) return;
+      el.sceneInfo.textContent = `場景 ${state.sceneIndex + 1} / ${scenes.length}：${scene.sceneId}`;
+      el.btnPrevScene.disabled = state.sceneIndex <= 0;
+      el.btnNextScene.disabled = state.sceneIndex >= scenes.length - 1;
+      el.overlayLayer.style.opacity = "0";
+
+      el.bgLayer.innerHTML = "";
+      const fallback = document.createElement("div");
+      fallback.className = "bg-fallback";
+      fallback.textContent = (scene.background && scene.background.alt) || "場景底圖";
+      el.bgLayer.appendChild(fallback);
+      if (scene.background && scene.background.image) {
+        const img = document.createElement("img");
+        img.src = StoryParser.resolveAsset(state.story.assetsBaseUrl, scene.background.image);
+        img.alt = scene.background.alt || "";
+        img.onerror = () => { img.style.display = "none"; };
+        el.bgLayer.appendChild(img);
+      }
+
+      renderAmbient(scene.background && scene.background.ambientEffect);
+
+      el.npcLayer.innerHTML = "";
+      (scene.npcs || []).forEach((npc) => {
+        const wrap = document.createElement("div");
+        wrap.className = "npc-sprite " + (npc.animation || "");
+        const pos = npc.position || { x: 20, y: 50, scale: 1 };
+        wrap.style.left = pos.x + "%";
+        wrap.style.top = pos.y + "%";
+
+        const avatar = document.createElement("div");
+        avatar.className = "npc-fallback-avatar";
+        avatar.textContent = npc.fallbackEmoji || "🐟";
+
+        if (npc.sprite) {
+          const spriteImg = document.createElement("img");
+          spriteImg.src = StoryParser.resolveAsset(state.story.assetsBaseUrl, npc.sprite);
+          spriteImg.alt = npc.name || "";
+          spriteImg.style.transform = "scale(" + (pos.scale || 1) + ")";
+          spriteImg.onerror = () => { spriteImg.replaceWith(avatar); };
+          wrap.appendChild(spriteImg);
+        } else {
+          wrap.appendChild(avatar);
+        }
+
+        const tag = document.createElement("span");
+        tag.className = "npc-name-tag";
+        tag.textContent = npc.name || npc.npcId;
+        wrap.appendChild(tag);
+        el.npcLayer.appendChild(wrap);
+      });
+
+      el.interactionLayer.innerHTML = "";
+      el.widgetDock.innerHTML = "";
+      (scene.interactions || []).forEach((item) => {
+        const handler = INTERACTION_HANDLERS[item.type];
+        if (handler) handler(item, el.interactionLayer, el.widgetDock);
+      });
+
+      const firstDlg = (scene.dialogues || [])[0];
+      state.dialogueId = firstDlg ? firstDlg.id : null;
+      renderDialogue();
+      updateProgress();
+    }
+
+    function renderDialogue() {
+      const scene = state.story.scenes[state.sceneIndex];
+      const dlg = (scene.dialogues || []).find((d) => d.id === state.dialogueId);
+      if (!dlg) return;
+
+      const npc = (scene.npcs || []).find((n) => n.npcId === dlg.speakerId);
+      const speaker = npc ? npc.name : (dlg.speakerId || "旁白");
+      el.speakerName.textContent = speaker;
+
+      clearInterval(state.typingTimer);
+      state.fullText = dlg.text || "";
+      state.isTyping = true;
+      el.dialogueText.textContent = "";
+      el.dialogueHint.textContent = "點擊立即顯示全文";
+
+      if (!state.history.some((h) => h.id === dlg.id)) {
+        state.history.push({ id: dlg.id, speaker, text: state.fullText });
+      }
+
+      let idx = 0;
+      const speed = Math.max(10, Number(dlg.typewriterSpeedMs) || 28);
+      state.typingTimer = setInterval(() => {
+        idx += 1;
+        el.dialogueText.textContent = state.fullText.slice(0, idx);
+        if (idx >= state.fullText.length) {
+          clearInterval(state.typingTimer);
+          state.isTyping = false;
+          el.dialogueHint.textContent = dlg.next ? "點擊繼續下一句" : "本段對話結束";
+        }
+      }, speed);
+    }
+
+    function advanceDialogue() {
+      if (state.isTyping) {
+        clearInterval(state.typingTimer);
+        el.dialogueText.textContent = state.fullText;
+        state.isTyping = false;
+        el.dialogueHint.textContent = "點擊繼續";
+        return;
+      }
+      const scene = state.story.scenes[state.sceneIndex];
+      const dlg = (scene.dialogues || []).find((d) => d.id === state.dialogueId);
+      if (dlg && dlg.next) {
+        state.dialogueId = dlg.next;
+        renderDialogue();
+      }
+    }
+
+    function updateProgress() {
+      const scene = state.story.scenes[state.sceneIndex];
+      const items = scene.interactions || [];
+      const doneCount = items.filter((i) => state.completedIds.has(i.id)).length;
+      el.progressInfo.textContent = `互動進度：${doneCount} / ${items.length}`;
+    }
+
+    function loadStoryObject(raw, statusMessage) {
+      const validated = StoryParser.validate(raw);
+      state.story = validated;
+      state.sceneIndex = 0;
+      state.completedIds.clear();
+      state.variableValues = {};
+      state.history = [];
+      el.title.textContent = validated.title || validated.storyId;
+      applyTheme(validated.theme || "aquarium");
+      el.syncStatus.textContent = statusMessage;
+      try {
+        localStorage.setItem("story_player_cache_" + validated.storyId, JSON.stringify(validated));
+      } catch (e) {}
+      renderScene();
+    }
+
+    el.btnLoadCloud.addEventListener("click", async () => {
+      const url = el.urlInput.value.trim();
+      if (!url) {
+        el.syncStatus.textContent = "請先輸入雲端劇本 JSON 端點網址，或改用本機 JSON 檔案。";
+        return;
+      }
+      el.syncStatus.textContent = "正在載入雲端劇本...";
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        loadStoryObject(data, "已同步最新雲端劇本：" + (data.title || data.storyId));
+      } catch (err) {
+        el.syncStatus.textContent = "載入失敗（" + err.message + "），繼續使用目前劇本。";
+      }
+    });
+
+    el.fileInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          loadStoryObject(data, "已載入本機劇本：" + file.name);
+        } catch (err) {
+          el.syncStatus.textContent = "JSON 解析失敗：" + err.message;
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    el.themeSwitcher.addEventListener("change", (e) => applyTheme(e.target.value));
+    el.dialogueBox.addEventListener("click", advanceDialogue);
+    el.btnPrevScene.addEventListener("click", () => {
+      if (state.sceneIndex > 0) {
+        state.sceneIndex -= 1;
+        renderScene();
+      }
+    });
+    el.btnNextScene.addEventListener("click", () => {
+      if (state.sceneIndex < state.story.scenes.length - 1) {
+        state.sceneIndex += 1;
+        renderScene();
+      }
+    });
+    el.btnRestart.addEventListener("click", () => {
+      state.sceneIndex = 0;
+      state.completedIds.clear();
+      state.variableValues = {};
+      state.history = [];
+      renderScene();
+    });
+    el.btnCloseClue.addEventListener("click", () => el.clueModal.classList.remove("open"));
+    el.btnCloseMag.addEventListener("click", () => el.magModal.classList.remove("open"));
+    el.btnCloseRetell.addEventListener("click", () => el.retellModal.classList.remove("open"));
+    el.retellInput.addEventListener("input", () => {
+      if (!state.activeRetell) return;
+      renderRetellKeywords(state.activeRetell.item.requiredKeywords || [], el.retellInput.value);
+    });
+    el.btnCheckRetell.addEventListener("click", () => {
+      if (!state.activeRetell) return;
+      const { item, card } = state.activeRetell;
+      const text = el.retellInput.value.trim();
+      const kws = item.requiredKeywords || [];
+      const missing = kws.filter((k) => !text.includes(k));
+      if (missing.length === 0) {
+        state.completedIds.add(item.id);
+        const st = card.querySelector(".widget-status");
+        if (st) { st.textContent = "已完成"; st.classList.add("done"); }
+        updateProgress();
+        el.retellFeedback.style.color = "var(--ok)";
+        el.retellFeedback.textContent = "太棒了！你已完整運用所有關鍵詞完成重述。";
+      } else {
+        el.retellFeedback.style.color = "var(--warn)";
+        el.retellFeedback.textContent = "還缺少關鍵詞：" + missing.join("、") + (item.hint ? "（" + item.hint + "）" : "");
+      }
+    });
+    el.btnHistory.addEventListener("click", () => {
+      el.historyList.innerHTML = "";
+      state.history.forEach((h) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        const strong = document.createElement("strong");
+        strong.textContent = h.speaker + "：";
+        row.appendChild(strong);
+        row.appendChild(document.createTextNode(h.text));
+        el.historyList.appendChild(row);
+      });
+      el.historyModal.classList.add("open");
+    });
+    el.btnCloseHistory.addEventListener("click", () => el.historyModal.classList.remove("open"));
+
+    (async function autoLoadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const storyFile = params.get("story");
+      if (storyFile) {
+        el.syncStatus.textContent = "正在載入劇本：" + storyFile + "...";
+        try {
+          const res = await fetch(storyFile);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          loadStoryObject(data, "已自動載入劇本：" + (data.title || storyFile));
+          return;
+        } catch (err) {
+          el.syncStatus.textContent = "無法自動讀取「" + storyFile + "」（請確認檔案在同一資料夾且使用 http/https 開啟，或點選「本機 JSON」手動匯入）。";
+        }
+      }
+      loadStoryObject(DEMO_STORY, "目前使用內建離線展示劇本（純內嵌 CSS / JS，無外部相依）");
+    })();
+  </script>
+</body>
+</html>
