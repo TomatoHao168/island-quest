@@ -502,6 +502,11 @@
       if (typeof renderAll === "function") renderAll();
     }
 
+    const STORY_MAP = {
+      "3": "sci_u3_aqueous_solution.json",
+      "4": "sci_u4_force_and_motion.json"
+    };
+
     const DEMO_DATA = {
       units: [
         { unit_id: 1, grade: "五上", subject: "國語", title: "珊瑚礁探險", building_name: "珊瑚礁探險", gear_name: "小丑魚" },
@@ -827,6 +832,13 @@
         plot.innerHTML = `
           <img src="${fish.sceneImg}" onerror="this.style.display='none'" alt="${spotName}" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-110 ${isUnlocked ? 'brightness-95' : 'brightness-[0.38] saturate-50'}">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-transparent"></div>
+          ${STORY_MAP[String(unit.unit_id)] ? `
+            <a href="story_player.html?story=${encodeURIComponent(STORY_MAP[String(unit.unit_id)])}"
+               onclick="event.stopPropagation()"
+               class="absolute top-2.5 left-2.5 z-20 bg-amber-500/95 hover:bg-amber-400 text-slate-950 text-[10px] font-bold px-2.5 py-1 rounded-full shadow flex items-center gap-1 transition">
+              📖 故事任務
+            </a>
+          ` : ''}
           <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
             ${hasUnfixedBoss ? '<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold shadow">🔥 錯題</span>' : ''}
             ${isUnlocked ? '<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow">✓</span>' : ''}
