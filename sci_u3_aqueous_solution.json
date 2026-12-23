@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "storyId": "sci_u3_aqueous_solution",
+  "theme": "aquarium",
+  "title": "迷霧島的秘密實驗室：神奇的水溶液",
+  "updatedAt": "2026-12-23T21:27:00+08:00",
+  "assetsBaseUrl": "images_story/",
+  "scenes": [
+    {
+      "sceneId": "s01_solution_lab",
+      "background": {
+        "image": "bg_island_lab.jpg",
+        "alt": "迷霧島的秘密實驗室，桌上擺放著白醋、糖水、食鹽水、小蘇打水與紫色高麗菜汁",
+        "fit": "cover",
+        "ambientEffect": "bubble"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "curious",
+          "position": {
+            "x": 18,
+            "y": 48,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d01",
+          "speakerId": "dr_owl",
+          "text": "歡迎來到迷霧島的秘密實驗室！島上的飲水與土壤酸鹼異常，我們需要運用「神奇的水溶液」知識來破解危機。",
+          "typewriterSpeedMs": 28,
+          "next": "d02"
+        },
+        {
+          "id": "d02",
+          "speakerId": "dr_owl",
+          "text": "先點擊桌上發光的「食鹽與水（質量與蒸發）」與「石蕊試紙檢驗區」，找出水溶液的基本性質吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        },
+        {
+          "id": "d03",
+          "speakerId": "dr_owl",
+          "text": "答對了！食鹽溶解在水中會形成食鹽水溶液，而且「溶解前總重量 = 溶解後總重量」。把水分蒸發後就能取回白色鹽粒！",
+          "typewriterSpeedMs": 28,
+          "next": "d04"
+        },
+        {
+          "id": "d04",
+          "speakerId": "dr_owl",
+          "text": "接下來試試拖曳下方的「紫色高麗菜汁酸鹼檢測」滑桿，觀察酸性、中性與鹼性水溶液的顏色變化吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_salt_water",
+          "type": "explore",
+          "label": "觀察食鹽水溶液與蒸發結晶",
+          "targetArea": {
+            "x": 40,
+            "y": 45,
+            "w": 22,
+            "h": 18
+          },
+          "rewardClue": "溶質（食鹽）溶解在溶劑（水）中會成為水溶液，溶解前後總重量不變。利用日晒或通風蒸發水分，就能取回原本溶解的食鹽結晶！",
+          "unlockNext": "d03"
+        },
+        {
+          "id": "int_explore_litmus",
+          "type": "explore",
+          "label": "檢查石蕊試紙操作區",
+          "targetArea": {
+            "x": 66,
+            "y": 32,
+            "w": 22,
+            "h": 20
+          },
+          "rewardClue": "石蕊試紙是波以耳發明的指示劑！使用時要用鑷子夾取，滴管不可混用。酸性使藍紙變紅、鹼性使紅紙變藍、中性不變色。",
+          "unlockNext": "d04"
+        },
+        {
+          "id": "int_var_ph",
+          "type": "variable",
+          "label": "調整溶液酸鹼度（紫色高麗菜汁）",
+          "variableKey": "phLevel",
+          "control": "slider",
+          "min": 1,
+          "max": 5,
+          "defaultValue": 3,
+          "effects": {
+            "1": {
+              "rateLabel": "酸性水溶液（如白醋）：pH < 7，紫色高麗菜汁呈「紅色系」，藍色石蕊試紙變紅",
+              "overlayOpacity": 0.25
+            },
+            "3": {
+              "rateLabel": "中性水溶液（如糖水、食鹽水）：pH = 7，紫色高麗菜汁呈「紫色系」，石蕊試紙不變色",
+              "overlayOpacity": 0.08
+            },
+            "5": {
+              "rateLabel": "鹼性水溶液（如小蘇打水）：pH > 7，紫色高麗菜汁呈「藍綠色系」，紅色石蕊試紙變藍",
+              "overlayOpacity": 0.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sceneId": "s02_conductivity_lab",
+      "background": {
+        "image": "bg_conductivity_bench.jpg",
+        "alt": "迷霧島的導電性測試工作台，桌上裝有電池、電線、LED燈與四杯水溶液",
+        "fit": "cover",
+        "ambientEffect": "bubble"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "happy",
+          "position": {
+            "x": 20,
+            "y": 50,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d05",
+          "speakerId": "dr_owl",
+          "text": "太棒了！最後我們要用「放大鏡」檢查簡易導電測試裝置，並挑戰用關鍵詞總結水溶液的祕密！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_mag_circuit",
+          "type": "magnifier",
+          "label": "放大鏡檢視導電測試裝置",
+          "image": "circuit_led_macro.jpg",
+          "zoom": 2.5,
+          "hotspots": [
+            {
+              "x": 38,
+              "y": 48,
+              "note": "LED燈發亮代表導電成功！食鹽水、白醋、小蘇打水都容易導電，但糖水不容易導電。"
+            },
+            {
+              "x": 68,
+              "y": 42,
+              "note": "安全提醒：LED長腳接電池正極、短腳接負極。放入水中的電線不可互相接觸，且測試時手不可伸入水中！"
+            }
+          ]
+        },
+        {
+          "id": "int_retell_u3",
+          "type": "keyword_retell",
+          "label": "用關鍵詞重述單元3重點",
+          "requiredKeywords": [
+            "酸性",
+            "鹼性",
+            "中性",
+            "導電"
+          ],
+          "prompt": "請用自己的話說明：我們如何分辨水溶液的酸性、鹼性、中性，以及水溶液是否都能導電？",
+          "hint": "試著把「酸性」、「鹼性」、「中性」與「導電」串在一起說說看。"
+        }
+      ]
+    }
+  ]
+}

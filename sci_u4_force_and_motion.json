@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "storyId": "sci_u4_force_and_motion",
+  "theme": "dino",
+  "title": "迷霧島的物資輸送挑戰：力與運動",
+  "updatedAt": "2026-12-23T21:27:00+08:00",
+  "assetsBaseUrl": "images_story/",
+  "scenes": [
+    {
+      "sceneId": "s01_slope_transport",
+      "background": {
+        "image": "bg_island_slope.jpg",
+        "alt": "迷霧島的高坡補給站，有斜坡道、卡紙與砂紙軌道、懸掛物資袋與草皮地面",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "curious",
+          "position": {
+            "x": 18,
+            "y": 48,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d01",
+          "speakerId": "dr_owl",
+          "text": "我們要把補給物資運到迷霧島的觀察站，但必須先搞懂「力與運動」的祕密，才不會讓補給車滑下陡坡！",
+          "typewriterSpeedMs": 28,
+          "next": "d02"
+        },
+        {
+          "id": "d02",
+          "speakerId": "dr_owl",
+          "text": "先點擊場景中發光的「懸掛物資袋」與「接觸面觀察區（卡紙 vs 砂紙）」，了解地球引力與摩擦力吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        },
+        {
+          "id": "d03",
+          "speakerId": "dr_owl",
+          "text": "太好了！懸掛靜止的物資袋同時受到向上的支撐力與向下的「地球引力」，兩力大小相同、方向相反。地球引力與磁力都是不需接觸就能作用的「超距力」喔！",
+          "typewriterSpeedMs": 28,
+          "next": "d04"
+        },
+        {
+          "id": "d04",
+          "speakerId": "dr_owl",
+          "text": "接下來試試拖曳下方的「斜坡高度／摩擦力控制」滑桿，觀察物體在不同高度的位能與動能變化吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_gravity",
+          "type": "explore",
+          "label": "觀察懸掛物資袋（地球引力）",
+          "targetArea": {
+            "x": 42,
+            "y": 24,
+            "w": 22,
+            "h": 20
+          },
+          "rewardClue": "失去支撐力的物體會因「地球引力」往下掉。靜止懸掛時，向上的支撐力與向下的地球引力大小相等、方向相反。不需接觸就能作用的力稱為「超距力」（如地球引力、磁力）。",
+          "unlockNext": "d03"
+        },
+        {
+          "id": "int_explore_friction",
+          "type": "explore",
+          "label": "比較卡紙與砂紙接觸面（摩擦力）",
+          "targetArea": {
+            "x": 64,
+            "y": 50,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "摩擦力存在於兩接觸面之間，方向與物體運動方向相反。硬幣在光滑的「卡紙」上比在粗糙的「砂紙」上滑得更遠！雨鞋底與止滑手套就是利用增加摩擦力來避免打滑。",
+          "unlockNext": "d04"
+        },
+        {
+          "id": "int_var_slope",
+          "type": "variable",
+          "label": "調整斜坡高度（位能與動能）",
+          "variableKey": "slopeHeight",
+          "control": "slider",
+          "min": 1,
+          "max": 5,
+          "defaultValue": 3,
+          "effects": {
+            "1": {
+              "rateLabel": "低斜坡（位能較小）：到達地面速度較慢、轉換的動能較小，撞擊物體移動距離較短",
+              "overlayOpacity": 0.15
+            },
+            "3": {
+              "rateLabel": "中斜坡（位能適中）：速度平穩，適合安全運送物資，記得坡底要有緩衝區",
+              "overlayOpacity": 0.08
+            },
+            "5": {
+              "rateLabel": "高斜坡（位能較大）：到達地面速度最快、轉換的動能最大，滑梯底端必須設置緩衝區以策安全！",
+              "overlayOpacity": 0.25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sceneId": "s02_spring_scale_lab",
+      "background": {
+        "image": "bg_scale_station.jpg",
+        "alt": "物資秤重與拔河測試區，桌上有彈簧秤、砝碼與拔河模擬裝置",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "happy",
+          "position": {
+            "x": 20,
+            "y": 50,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
+      ],
+      "dialogues": [
+        {
+          "id": "d05",
+          "speakerId": "dr_owl",
+          "text": "物資已經順利運到了！最後用「放大鏡」檢查彈簧秤的刻度與彈性限度，再挑戰用關鍵詞總結單元 4 的重點吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_mag_spring",
+          "type": "magnifier",
+          "label": "放大鏡檢視彈簧秤",
+          "image": "spring_scale_macro.jpg",
+          "zoom": 2.5,
+          "hotspots": [
+            {
+              "x": 42,
+              "y": 38,
+              "note": "測量前要先確認指針歸零！讀取刻度時，眼睛必須平視指針或彈簧末端，結果才準確。"
+            },
+            {
+              "x": 66,
+              "y": 60,
+              "note": "在彈性限度內，受力愈大、彈簧伸長愈長。如果超過「彈性限度」，彈簧就無法恢復原長了！"
+            }
+          ]
+        },
+        {
+          "id": "int_retell_u4",
+          "type": "keyword_retell",
+          "label": "用關鍵詞重述單元4重點",
+          "requiredKeywords": [
+            "地球引力",
+            "摩擦力",
+            "彈簧秤",
+            "動能"
+          ],
+          "prompt": "請用自己的話說明：我們如何測量物體重量、滑梯高度如何影響速度，以及接觸面如何產生阻力？",
+          "hint": "試著把「地球引力」、「摩擦力」、「彈簧秤」與「動能」串在一起說說看。"
+        }
+      ]
+    }
+  ]
+}
