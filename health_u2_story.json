@@ -1,63 +1,203 @@
 {
-  "subject": "健康",
-  "grade": "5上",
-  "publisher": "翰林",
-  "story_id": "HEA-U2-STORY",
-  "title": "時空餐桌大救援：小益的熱量迷宮",
-  "unit": "單元 2 飲食上線",
-  "characters": [
-    { "name": "博士", "role": "營養時空學者" },
-    { "name": "小冒險家", "role": "時空島探險隊員" }
-  ],
+  "schemaVersion": "1.0.0",
+  "storyId": "health_u2_story",
+  "theme": "aquarium",
+  "title": "時空餐桌大救援：飲食上線（完整複習版）",
+  "updatedAt": "2026-12-30T23:18:00+08:00",
+  "assetsBaseUrl": "images_story/",
   "scenes": [
     {
-      "scene_id": "S1",
-      "background": "餐桌與營養實驗室",
-      "dialogue": [
-        { "speaker": "博士", "text": "糟糕了！小益的一日餐食讓能量時鐘失衡了，他的全穀雜糧吃了 9 份、水果卻只有 1 份，而且每天喝好多含糖飲料！" },
-        { "speaker": "小冒險家", "text": "我記得課本說過，含糖飲料一瓶的熱量就快等於一碗白飯了！而且長期下來，鈣質不夠、鈉又太高。" }
+      "sceneId": "s01_nutrition_qr",
+      "background": {
+        "image": "bg_island_lab.jpg",
+        "alt": "營養實驗室與餐桌，展示六大類食物、熱量與我的餐盤指南",
+        "fit": "cover",
+        "ambientEffect": "bubble"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "curious",
+          "position": {
+            "x": 18,
+            "y": 48,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
       ],
-      "challenge": {
-        "prompt": "實驗室的大門鎖住了，密碼提示是：「成人每日鈉攝取量不應超過多少毫克（大約等於 6 公克鹽）？」",
-        "options": [
-          { "label": "1,200 毫克", "is_correct": false, "feedback": "太低囉！再想一下課本小知識的數字。" },
-          { "label": "2,400 毫克", "is_correct": true, "feedback": "答對了！大門打開，2,400 毫克大約是 6 公克食鹽。" },
-          { "label": "6,000 毫克", "is_correct": false, "feedback": "那是食鹽的公克數換成毫克，鈉的建議上限沒這麼高喔！" }
-        ]
-      }
+      "dialogues": [
+        {
+          "id": "d01",
+          "speakerId": "dr_owl",
+          "text": "歡迎來到「飲食上線」時空複習任務！五年級進入青春期、生長發育快速，今天我們要幫小益破解熱量迷宮，找回均衡餐桌！",
+          "typewriterSpeedMs": 28,
+          "next": "d02"
+        },
+        {
+          "id": "d02",
+          "speakerId": "dr_owl",
+          "text": "先點擊場景中發光的「熱量與營養素（2-1）」及「兒童每日飲食指南與份量代換」探索熱區吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        },
+        {
+          "id": "d03",
+          "speakerId": "dr_owl",
+          "text": "答對了！醣類和蛋白質每公克提供 4 大卡，脂肪每公克提供 9 大卡；10～12 歲男生一日約需 2350 大卡、女生約需 2250 大卡！",
+          "typewriterSpeedMs": 28,
+          "next": "d04"
+        },
+        {
+          "id": "d04",
+          "speakerId": "dr_owl",
+          "text": "接著拖曳下方的「飲食均衡三原則」滑桿，比較小益的問題餐食與健康飲食的差距吧！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
+      ],
+      "interactions": [
+        {
+          "id": "int_explore_calories",
+          "type": "explore",
+          "label": "熱量與營養素（2-1）",
+          "targetArea": {
+            "x": 38,
+            "y": 32,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【2-1 熱量營養素】醣類、蛋白質（每公克 4 大卡）、脂質（每公克 9 大卡）。【非熱量營養素】維生素、礦物質、水（不含熱量，蔬果含量較多）。【單位換算】1 大卡 = 1000 卡（水煮蛋約 80 大卡 = 80000 卡）。【每日建議量】10～12 歲男生 2350 大卡、女生 2250 大卡；50 公斤輕度活動小五生約消耗 30 × 50 = 1500 大卡。",
+          "unlockNext": "d03"
+        },
+        {
+          "id": "int_explore_myplate",
+          "type": "explore",
+          "label": "每日飲食指南與鈉含量（2-1）",
+          "targetArea": {
+            "x": 65,
+            "y": 48,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【3～6 年級建議量】全穀雜糧 3～4 碗、蔬菜 3～4 份、水果 3～4 份、豆魚蛋肉 6 份、乳品 1.5 杯、油脂 4～5 茶匙＋堅果種子 1 份。【計算單位】1 杯＝240 毫升、1 湯匙＝15 毫升、1 茶匙＝5 毫升。【鈉上限】國健署建議成人每日鈉不應超過 2,400 毫克（約 6 公克鹽）。",
+          "unlockNext": "d04"
+        },
+        {
+          "id": "int_var_balance",
+          "type": "variable",
+          "label": "切換一日餐食均衡狀態（分量、比例、多元）",
+          "variableKey": "balanceStage",
+          "control": "slider",
+          "min": 1,
+          "max": 3,
+          "defaultValue": 1,
+          "effects": {
+            "1": {
+              "rateLabel": "失衡（小益餐食）：全穀雜糧 9 份（超標 2 倍）、水果 1 份（不足）、含糖飲料與零食過多、鈉含量偏高",
+              "overlayOpacity": 0.24
+            },
+            "2": {
+              "rateLabel": "改善中（減少含糖飲料）：1 顆 5 公克方糖＝20 大卡；水分占人體約 70%，一天約需 2 公升白開水",
+              "overlayOpacity": 0.12
+            },
+            "3": {
+              "rateLabel": "均衡（我的餐盤口訣）：每天早晚一杯奶、每餐水果拳頭大、飯和蔬菜一樣多、豆魚蛋肉一掌心、堅果種子一茶匙！",
+              "overlayOpacity": 0.04
+            }
+          }
+        }
+      ]
     },
     {
-      "scene_id": "S2",
-      "background": "超市營養標示走廊",
-      "dialogue": [
-        { "speaker": "博士", "text": "我們在這裡找到一包小益愛吃的洋芋片。標示寫著：每一份量 30 公克、本包裝含 2 份、每份熱量 162 大卡。" },
-        { "speaker": "小冒險家", "text": "要小心！不能只看『每份』的熱量，要算一整包才準！" }
+      "sceneId": "s02_food_label_action",
+      "background": {
+        "image": "bg_forest_station.jpg",
+        "alt": "營養標示與健康料理廚房觀察站",
+        "fit": "cover",
+        "ambientEffect": "none"
+      },
+      "npcs": [
+        {
+          "npcId": "dr_owl",
+          "name": "貓頭鷹博士",
+          "sprite": "owl_scholar.png",
+          "fallbackEmoji": "🦉",
+          "expression": "happy",
+          "position": {
+            "x": 20,
+            "y": 50,
+            "scale": 1.0
+          },
+          "animation": "fly-anim"
+        }
       ],
-      "challenge": {
-        "prompt": "請幫博士算出這整包洋芋片總共含有多少大卡的熱量？",
-        "options": [
-          { "label": "162 大卡", "is_correct": false, "feedback": "那是 1 份的熱量，別忘了這包總共有 2 份喔！" },
-          { "label": "192 大卡", "is_correct": false, "feedback": "計算方式不是相加，是要用每份熱量乘以份數喔。" },
-          { "label": "324 大卡", "is_correct": true, "feedback": "太厲害了！162 × 2 = 324 大卡，成功避開熱量陷阱！" }
-        ]
-      }
-    },
-    {
-      "scene_id": "S3",
-      "background": "陽光廚房",
-      "dialogue": [
-        { "speaker": "小冒險家", "text": "博士，最後一關了！我們要幫小益挑選改善飲料習慣的方法，順便讓他喜歡上蔬菜。" },
-        { "speaker": "博士", "text": "記住喔，水分占人體約 70%，一天大約要喝 2 公升的白開水。另外，如果不想吃蔬菜，也可以改變烹調方式或用天然香料調味！" }
+      "dialogues": [
+        {
+          "id": "d05",
+          "speakerId": "dr_owl",
+          "text": "接著來到第二關！我們要學會看懂包裝上的「營養標示」計算總熱量，還要找到改善偏食與外食的方法！",
+          "typewriterSpeedMs": 28,
+          "next": "d06"
+        },
+        {
+          "id": "d06",
+          "speakerId": "dr_owl",
+          "text": "先點擊「兒童常見飲食問題」熱區，再用「放大鏡」檢視營養標示與改善不喜歡食物的 4 種方法，最後完成關鍵詞重述！",
+          "typewriterSpeedMs": 28,
+          "next": null
+        }
       ],
-      "challenge": {
-        "prompt": "下列哪一種方法屬於「用天然健康的香料」來增添食物風味？",
-        "options": [
-          { "label": "加入迷迭香、九層塔、胡椒或肉桂", "is_correct": true, "feedback": "答對了！餐桌能量恢復平衡，你成功守護了時空餐桌！" },
-          { "label": "加入大量高湯粉與醬油膏", "is_correct": false, "feedback": "這樣會讓鈉含量過高喔！" },
-          { "label": "用吃洋芋片來紓解壓力", "is_correct": false, "feedback": "課本提醒我們：不要用吃來紓壓喔！" }
-        ]
-      }
+      "interactions": [
+        {
+          "id": "int_explore_imbalance",
+          "type": "explore",
+          "label": "飲食不均衡、偏食與改善（2-2）",
+          "targetArea": {
+            "x": 42,
+            "y": 35,
+            "w": 24,
+            "h": 20
+          },
+          "rewardClue": "【定義】飲食不均衡＝六大類中至少一類沒每天吃；偏食＝拒絕進食某些食物。【最嚴重缺乏】臺灣兒童以「鈣質」缺乏最嚴重。【改善食物味道 4 方法】(1) 改變形狀（水果切丁）(2) 改變烹調方式（焗烤蔬菜、濃湯）(3) 運用天然香料（胡椒、迷迭香、九層塔、八角、肉桂）(4) 搭配其他食物食用。",
+          "unlockNext": "d06"
+        },
+        {
+          "id": "int_mag_label",
+          "type": "magnifier",
+          "label": "放大鏡檢視營養標示與熱量換算（2-2）",
+          "image": "bg_forest_station.jpg",
+          "zoom": 2.0,
+          "hotspots": [
+            {
+              "x": 40,
+              "y": 42,
+              "note": "【包裝熱量算法】洋芋片每份 30g（162 大卡）、本包裝含 2 份 → 整包總熱量＝162 × 2＝324 大卡！"
+            },
+            {
+              "x": 66,
+              "y": 54,
+              "note": "【常見熱量換算白飯（1碗280大卡）】雞排 630 大卡≈2.25 碗、炸薯條 529 大卡≈1.9 碗、黑糖珍奶 307 大卡≈1.1 碗。"
+            }
+          ]
+        },
+        {
+          "id": "int_retell_health_u2",
+          "type": "keyword_retell",
+          "label": "用關鍵詞重述健康單元2重點",
+          "requiredKeywords": [
+            "鈣質",
+            "2,400",
+            "份量",
+            "愉快的用餐環境"
+          ],
+          "prompt": "請用自己的話總結：臺灣兒童最缺乏什麼營養素？成人每日鈉上限是多少毫克？兒童飲食均衡的關鍵是什麼？",
+          "hint": "試著把「鈣質」、「2,400」、「份量」與「愉快的用餐環境」這四個關鍵詞串在一起說說看。"
+        }
+      ]
     }
-  ],
-  "reward_summary": "你已掌握「六大類飲食指南」、「熱量與營養標示計算」與「均衡飲食三原則：分量、比例、多元」！"
+  ]
 }
